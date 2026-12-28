@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { ArrowUp, MessageCircle } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site-config";
 import { SiteSettings } from "@/lib/sanity";
+import { scrollToSection } from "@/lib/scroll";
 
 export const CONTACT_EMAIL = SITE_CONFIG.contactEmail;
 export const WHATSAPP = SITE_CONFIG.whatsAppUrl;
@@ -27,10 +28,21 @@ export function FloatingActions({ settings }: { settings?: SiteSettings }) {
     : WHATSAPP;
 
   useEffect(() => {
-    const fn = () => setShow(window.scrollY > 500);
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const shouldShow = window.scrollY > 500;
+      setShow((prev) => (prev === shouldShow ? prev : shouldShow));
+    };
+    const fn = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", fn, { passive: true });
-    fn();
-    return () => window.removeEventListener("scroll", fn);
+    return () => {
+      window.removeEventListener("scroll", fn);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
   return (
     <>
@@ -39,9 +51,9 @@ export function FloatingActions({ settings }: { settings?: SiteSettings }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp"
-        className="fixed bottom-5 right-5 z-40 grid place-items-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-5px_rgba(37,211,102,0.6)] hover:scale-110 transition-transform"
+        className="fixed bottom-[84px] md:bottom-5 right-4 sm:right-5 z-40 grid place-items-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-5px_rgba(37,211,102,0.6)] hover:scale-110 transition-transform"
       >
-        <MessageCircle className="w-6 h-6" />
+        <MessageCircle className="w-5 h-5 md:w-6 md:h-6" />
       </a>
       <AnimatePresence>
         {show && (
@@ -51,9 +63,9 @@ export function FloatingActions({ settings }: { settings?: SiteSettings }) {
             exit={{ opacity: 0, scale: 0.6 }}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             aria-label="Scroll to top"
-            className="fixed bottom-24 right-5 z-40 grid place-items-center w-11 h-11 rounded-full bg-white/10 backdrop-blur border border-white/15 hover:bg-gold hover:text-ink transition-colors"
+            className="fixed bottom-[144px] md:bottom-24 right-4 sm:right-5 z-40 grid place-items-center w-10 h-10 md:w-11 md:h-11 rounded-full bg-white/10 backdrop-blur border border-white/15 hover:bg-gold hover:text-ink transition-colors"
           >
-            <ArrowUp className="w-5 h-5" />
+            <ArrowUp className="w-4 h-4 md:w-5 md:h-5" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -67,7 +79,11 @@ export function MobileStickyCTA({ settings }: { settings?: SiteSettings }) {
     : SITE_CONFIG.cta.mobileSticky;
   return (
     <div className="md:hidden fixed bottom-0 inset-x-0 z-30 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-ink via-ink/95 to-transparent">
-      <a href="#inquiry" className="btn-gold btn-gold-hover w-full !py-3.5">
+      <a
+        href="#inquiry"
+        onClick={(e) => scrollToSection("#inquiry", e)}
+        className="btn-gold btn-gold-hover w-full !py-3.5"
+      >
         {mobileSticky}
       </a>
     </div>

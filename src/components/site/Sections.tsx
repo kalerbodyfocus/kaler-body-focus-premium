@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef, ElementType } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Check,
@@ -28,6 +29,7 @@ import { WHATSAPP, CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from "./Floating
 import Logo from "./Logo";
 import { SITE_CONFIG } from "@/config/site-config";
 import { SiteSettings, TestimonialItem, TransformationItem, GoogleReview } from "@/lib/sanity";
+import { scrollToSection } from "@/lib/scroll";
 import hero from "@/assets/hero.jpg";
 import founder from "@/assets/founder.jpg";
 import gym from "@/assets/gym.jpg";
@@ -65,49 +67,28 @@ export function Hero({ settings }: { settings?: SiteSettings }) {
   ];
 
   return (
-    <section id="home" className="relative min-h-[100svh] flex items-start md:items-end overflow-hidden isolate">
+    <section id="home" className="relative min-h-0 md:min-h-[100svh] flex items-start md:items-end overflow-hidden isolate">
       <motion.div
-        initial={{ scale: 1.08, opacity: 0 }}
+        initial={{ scale: 1.04, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
         className="absolute inset-0 -z-10"
       >
         <img
           src={settings?.heroImage || hero}
           alt="Athlete training in a premium gym"
           fetchPriority="high"
+          decoding="async"
           className="w-full h-full object-cover object-center"
         />
       </motion.div>
 
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/75 to-ink/30" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/85 via-ink/30 to-ink/60" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_70%_30%,oklch(0.78_0.13_84/0.18),transparent_55%)]" />
-      <div className="absolute inset-0 -z-10 [box-shadow:inset_0_0_220px_60px_oklch(0.04_0_0)]" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/90 to-ink/60 md:via-ink/80 md:to-ink/35" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/95 via-ink/65 to-ink/65 md:from-ink/90 md:via-ink/45 md:to-ink/60" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_82%_24%,oklch(0.78_0.13_84/0.09),transparent_48%)] pointer-events-none" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,transparent_45%,oklch(0.04_0_0/0.85)_100%)] pointer-events-none" />
 
-      <motion.div
-        aria-hidden
-        animate={{ opacity: [0.35, 0.6, 0.35], scale: [1, 1.08, 1] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -z-10 right-[8%] top-[18%] w-[42vw] h-[42vw] rounded-full bg-gold/15 blur-[120px] pointer-events-none"
-      />
-      <motion.div
-        aria-hidden
-        animate={{ opacity: [0.15, 0.35, 0.15] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        className="absolute -z-10 left-[-10%] bottom-[10%] w-[36vw] h-[36vw] rounded-full bg-amber-500/10 blur-[140px] pointer-events-none"
-      />
-
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 opacity-[0.06] mix-blend-overlay pointer-events-none"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")",
-        }}
-      />
-
-      <div className="container-px relative w-full pb-20 md:pb-28 pt-[88px] sm:pt-28 md:pt-32">
+      <div className="container-px relative w-full pb-10 sm:pb-14 md:pb-28 pt-[84px] sm:pt-28 md:pt-32">
         <motion.div
           initial="hidden"
           animate="show"
@@ -120,15 +101,15 @@ export function Hero({ settings }: { settings?: SiteSettings }) {
           <motion.span
             variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }}
             transition={{ duration: 0.6 }}
-            className="eyebrow inline-flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs tracking-[0.2em] sm:tracking-[0.28em]"
+            className="eyebrow inline-flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs tracking-[0.16em] sm:tracking-[0.28em]"
           >
-            <span className="w-6 sm:w-8 h-px bg-gold shrink-0" />
-            <span className="whitespace-nowrap">{locationText}</span>
+            <span className="w-5 sm:w-8 h-px bg-gold shrink-0" />
+            <span className="sm:whitespace-nowrap">{locationText}</span>
           </motion.span>
           <motion.h1
             variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0 } }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-6 font-display font-black text-[clamp(2.6rem,8vw,6.5rem)] leading-[0.95] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.55)]"
+            className="mt-5 sm:mt-6 font-display font-black text-[clamp(2.15rem,8vw,6.5rem)] leading-[0.95] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.55)]"
           >
             {titleLine1} <span className="text-gold-gradient italic">{titleLine2}</span>
             <br />
@@ -147,27 +128,35 @@ export function Hero({ settings }: { settings?: SiteSettings }) {
             className="mt-9 flex flex-col sm:flex-row sm:items-start gap-5"
           >
             <div className="flex flex-col items-start gap-2">
-              <a href="#inquiry" className="btn-gold btn-gold-hover">
+              <a
+                href="#inquiry"
+                onClick={(e) => scrollToSection("#inquiry", e)}
+                className="btn-gold btn-gold-hover"
+              >
                 {heroPrimaryCta} <ArrowRight className="w-4 h-4" />
               </a>
               <span className="text-xs text-muted-foreground/80 pl-2">{freeConsultationAlert}</span>
             </div>
-            <a href="#online" className="btn-ghost btn-ghost-hover">
+            <a
+              href="#online"
+              onClick={(e) => scrollToSection("#online", e)}
+              className="btn-ghost btn-ghost-hover"
+            >
               {heroSecondaryCta}
             </a>
           </motion.div>
 
           <motion.div
             variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } }}
-            transition={{ duration: 0.8 }}
-            className="mt-14 grid grid-cols-3 max-w-xl gap-6 sm:gap-10"
+            transition={{ duration: 0.7 }}
+            className="mt-8 sm:mt-14 grid grid-cols-3 max-w-xl gap-3 sm:gap-10"
           >
             {stats.map((s, i) => (
-              <div key={i}>
-                <div className="text-3xl sm:text-4xl font-display font-bold text-gold">
+              <div key={i} className="min-w-0">
+                <div className="text-2xl sm:text-4xl font-display font-bold text-gold leading-none">
                   <Counter to={s.v} suffix={s.s} />
                 </div>
-                <div className="text-[11px] sm:text-xs uppercase tracking-widest text-muted-foreground mt-1">
+                <div className="text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-foreground/80 sm:text-muted-foreground mt-1.5 leading-snug">
                   {s.l}
                 </div>
               </div>
@@ -198,11 +187,11 @@ export function TrustBar({ settings }: { settings?: SiteSettings }) {
     ? settings.trustBarItems
     : SITE_CONFIG.trustBar;
   return (
-    <section className="border-y border-white/5 bg-surface/50 py-5 overflow-hidden">
-      <div className="flex gap-12 whitespace-nowrap animate-[scroll_38s_linear_infinite]">
+    <section className="border-y border-white/5 bg-surface/50 py-3.5 md:py-5 overflow-hidden">
+      <div className="flex gap-6 md:gap-12 whitespace-nowrap will-change-transform animate-[scroll_38s_linear_infinite]">
         {[...items, ...items, ...items].map((t, i) => (
-          <div key={i} className="flex items-center gap-3 text-sm text-foreground/70 shrink-0">
-            <Check className="w-4 h-4 text-gold" /> {t}
+          <div key={i} className="flex items-center gap-2 md:gap-3 text-xs sm:text-sm text-foreground/75 shrink-0">
+            <Check className="w-3.5 h-3.5 md:w-4 md:h-4 text-gold" /> {t}
           </div>
         ))}
       </div>
@@ -224,11 +213,11 @@ export function About({ settings }: { settings?: SiteSettings }) {
   const image = settings?.aboutImage || founder;
 
   return (
-    <section id="about" className="py-24 md:py-36 relative">
-      <div className="container-px grid lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-20 items-center">
-        <Reveal>
+    <section id="about" className="py-10 md:py-28 relative">
+      <div className="container-px grid lg:grid-cols-[1fr_1.2fr] gap-10 lg:gap-20 items-center">
+        <Reveal className="min-w-0">
           <div className="relative">
-            <div className="absolute -inset-4 bg-gradient-to-br from-gold/30 to-transparent blur-2xl opacity-40" />
+            <div className="absolute inset-0 sm:-inset-4 bg-gradient-to-br from-gold/25 to-transparent blur-xl opacity-35 pointer-events-none" />
             <div className="relative overflow-hidden rounded-3xl gold-border group">
               <motion.img
                 whileHover={{ scale: 1.04 }}
@@ -238,10 +227,11 @@ export function About({ settings }: { settings?: SiteSettings }) {
                 width={1024}
                 height={1024}
                 loading="lazy"
+                decoding="async"
                 className="w-full aspect-[4/5] object-cover object-center"
               />
             </div>
-            <div className="absolute -bottom-6 -right-2 sm:right-6 card-surface p-5 max-w-[220px]">
+            <div className="absolute -bottom-5 right-3 sm:right-6 card-surface p-4 sm:p-5 max-w-[200px] sm:max-w-[220px]">
               <div className="text-2xl font-display font-bold text-gold">{statValue}</div>
               <div className="text-xs text-muted-foreground mt-1">
                 {statLabel}
@@ -249,11 +239,11 @@ export function About({ settings }: { settings?: SiteSettings }) {
             </div>
           </div>
         </Reveal>
-        <div>
+        <div className="min-w-0">
           <Reveal>
             <span className="eyebrow">Meet Your Coach</span>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal delay={0.1} className="min-w-0">
             <h2 className="mt-4 font-display font-black text-4xl sm:text-5xl md:text-6xl leading-[1.02]">
               {title}
               <br />
@@ -310,9 +300,9 @@ export function Personal({ settings }: { settings?: SiteSettings }) {
       ];
 
   return (
-    <section id="personal" className="relative py-24 md:py-36 overflow-hidden">
+    <section id="personal" className="relative py-14 md:py-28 overflow-hidden">
       <div className="absolute inset-0 -z-10">
-        <img src={settings?.personalImage || gym} alt="" loading="lazy" className="w-full h-full object-cover opacity-20" />
+        <img src={settings?.personalImage || gym} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover opacity-20" />
         <div className="absolute inset-0 bg-gradient-to-b from-background via-background/85 to-background" />
       </div>
       <div className="container-px">
@@ -330,9 +320,9 @@ export function Personal({ settings }: { settings?: SiteSettings }) {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid lg:grid-cols-[1.3fr_1fr] gap-8">
-          <Reveal>
-            <div className="card-surface p-8 md:p-10">
+        <div className="mt-10 md:mt-14 grid lg:grid-cols-[1.3fr_1fr] gap-6 md:gap-8">
+          <Reveal className="min-w-0">
+            <div className="card-surface p-5 sm:p-8 md:p-10">
               <h3 className="font-display text-2xl font-bold mb-7 flex items-center gap-3">
                 <span className="w-8 h-8 rounded-full bg-gold/15 grid place-items-center">
                   <Check className="w-4 h-4 text-gold" />
@@ -346,13 +336,17 @@ export function Personal({ settings }: { settings?: SiteSettings }) {
                   </div>
                 ))}
               </div>
-              <a href="#inquiry" className="btn-gold btn-gold-hover mt-10">
+              <a
+                href="#inquiry"
+                onClick={(e) => scrollToSection("#inquiry", e)}
+                className="btn-gold btn-gold-hover mt-10"
+              >
                 {SITE_CONFIG.cta.personalPrimary} <ArrowRight className="w-4 h-4" />
               </a>
             </div>
           </Reveal>
-          <Reveal delay={0.15}>
-            <div className="card-surface p-8 md:p-10 h-full">
+          <Reveal delay={0.15} className="min-w-0">
+            <div className="card-surface p-5 sm:p-8 md:p-10 h-full">
               <h3 className="font-display text-2xl font-bold mb-7 flex items-center gap-3">
                 <span className="w-8 h-8 rounded-full bg-gold/15 grid place-items-center">
                   <Target className="w-4 h-4 text-gold" />
@@ -404,13 +398,13 @@ export function Online({ settings }: { settings?: SiteSettings }) {
   const image = settings?.onlineImage || online;
 
   return (
-    <section id="online" className="py-24 md:py-36">
-      <div className="container-px grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
-        <div className="order-2 lg:order-1">
+    <section id="online" className="py-14 md:py-28">
+      <div className="container-px grid lg:grid-cols-2 gap-10 lg:gap-20 items-center">
+        <div className="order-2 lg:order-1 min-w-0">
           <Reveal>
             <span className="eyebrow">Online Coaching</span>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal delay={0.1} className="min-w-0">
             <h2 className="mt-4 font-display font-black text-4xl sm:text-5xl md:text-6xl leading-[1.02]">
               {titleRaw} <span className="text-gold-gradient">{subtitleRaw}</span>
             </h2>
@@ -433,12 +427,12 @@ export function Online({ settings }: { settings?: SiteSettings }) {
             ))}
           </div>
           <Reveal delay={0.3}>
-            <a href="#inquiry" className="btn-gold btn-gold-hover mt-10">
+            <Link to="/online-coaching" className="btn-gold btn-gold-hover mt-10">
               Start Online Coaching <ArrowRight className="w-4 h-4" />
-            </a>
+            </Link>
           </Reveal>
         </div>
-        <Reveal className="order-1 lg:order-2">
+        <Reveal className="order-1 lg:order-2 min-w-0">
           <div className="relative aspect-[3/2] rounded-3xl overflow-hidden gold-border group">
             <motion.img
               whileHover={{ scale: 1.04 }}
@@ -448,6 +442,7 @@ export function Online({ settings }: { settings?: SiteSettings }) {
               width={1200}
               height={1500}
               loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent" />
@@ -486,14 +481,14 @@ export function ServiceIcon({ name, className }: { name: string; className?: str
 
 export function Services({ items = SITE_CONFIG.services }: { items?: ServiceItem[] }) {
   return (
-    <section id="services" className="py-24 md:py-36 bg-surface/30 border-y border-white/5">
+    <section id="services" className="py-14 md:py-28 bg-surface/30 border-y border-white/5">
       <div className="container-px">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 md:mb-14">
           <div>
             <Reveal>
               <span className="eyebrow">Services</span>
             </Reveal>
-            <Reveal delay={0.1}>
+            <Reveal delay={0.1} className="min-w-0">
               <h2 className="mt-4 font-display font-black text-4xl sm:text-5xl md:text-6xl leading-[1.02] max-w-2xl">
                 Every kind of coaching, <span className="text-gold-gradient">one standard.</span>
               </h2>
@@ -530,27 +525,23 @@ export function Transformations({
 }) {
   const [currentPage, setCurrentPage] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(3);
+  const [visibleCount, setVisibleCount] = useState(1);
   const total = items.length;
   const GAP = 16;
 
   // Determine how many items are visible based on screen size
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setVisibleCount(3);
-      } else if (window.innerWidth >= 640) {
-        setVisibleCount(2);
-      } else {
-        setVisibleCount(1);
-      }
+      const nextCount = window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1;
+      setVisibleCount(nextCount);
+      setCurrentPage((prev) => Math.min(prev, Math.max(0, Math.ceil(total / nextCount) - 1)));
     };
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  }, [total]);
 
-  const totalPages = Math.ceil(total / visibleCount);
+  const totalPages = Math.max(1, Math.ceil(total / visibleCount));
 
   // Auto-advance pages every 4 seconds
   useEffect(() => {
@@ -564,10 +555,14 @@ export function Transformations({
   const prev = () => setCurrentPage((p) => (p - 1 + totalPages) % totalPages);
   const next = () => setCurrentPage((p) => (p + 1) % totalPages);
 
+  if (!items || items.length === 0) {
+    return null;
+  }
+
   return (
     <section
       id="transformations"
-      className="py-24 md:py-36 overflow-hidden"
+      className="py-14 md:py-28 overflow-hidden"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -576,7 +571,7 @@ export function Transformations({
       <div className="container-px">
         <div className="text-center max-w-2xl mx-auto">
           <Reveal><span className="eyebrow">Success Stories</span></Reveal>
-          <Reveal delay={0.1}>
+          <Reveal delay={0.1} className="min-w-0">
             <h2 className="mt-4 font-display font-black text-4xl sm:text-5xl md:text-6xl">
               Real People. <span className="text-gold-gradient">Real Results.</span>
             </h2>
@@ -590,7 +585,7 @@ export function Transformations({
       </div>
 
       {/* Paginated track */}
-      <div className="mt-14 relative container-px">
+      <div className="mt-10 md:mt-14 relative container-px">
         <div className="overflow-hidden">
           <motion.div
             className="flex"
@@ -601,11 +596,9 @@ export function Transformations({
             {items.map((c, idx) => (
               <div
                 key={idx}
-                className="group relative rounded-2xl overflow-hidden card-surface border border-white/5 hover:border-gold/30 transition-colors duration-300 shrink-0"
+                className="group relative rounded-2xl overflow-hidden card-surface border border-white/5 hover:border-gold/30 transition-colors duration-300 shrink-0 w-full sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-32px)/3)]"
                 style={{
-                  width: `calc((100% - ${(visibleCount - 1) * GAP}px) / ${visibleCount})`,
-                  minWidth: visibleCount === 1 ? "100%" : "290px",
-                  minHeight: 440,
+                  minHeight: 400,
                 }}
               >
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,oklch(0.78_0.13_84/0.18),transparent_60%)] pointer-events-none" />
@@ -690,55 +683,12 @@ export function Transformations({
   );
 }
 
-const testimonialsData: TestimonialItem[] = [
-  {
-    id: "testimonial-1",
-    clientName: "Judith",
-    clientRole: "Functional Fitness Client",
-    transformationSummary: "Improved Strength & Balance over 16 Months",
-    testimonialText:
-      "I've been training with Ranjit for 16 months. When I started, my goal was to increase my upper body muscle strength and improve my balance. It has worked really well for me, and I've seen massive improvements.",
-    videoUrl: "/testimonial1.mp4",
-    thumbnail: "/assets/online.jpg",
-  },
-  {
-    id: "testimonial-2",
-    clientName: "James K.",
-    clientRole: "Father of Two",
-    transformationSummary: "Gym Consistency & Strength Gains",
-    testimonialText:
-      "I've worked with three trainers before Kaler Body Focus. The difference is the accountability — he actually shows up for you.",
-    videoUrl: "",
-    thumbnail: "",
-  },
-  {
-    id: "testimonial-3",
-    clientName: "Priya N.",
-    clientRole: "First-Time Lifter",
-    transformationSummary: "Squatting Double Her Starting Weight",
-    testimonialText:
-      "I came in nervous. Ranjit built my confidence rep by rep. I'm now squatting double what I started with.",
-    videoUrl: "",
-    thumbnail: "",
-  },
-  {
-    id: "testimonial-4",
-    clientName: "Tom R.",
-    clientRole: "Online Client (UK)",
-    transformationSummary: "Accountability & Technique Mastery",
-    testimonialText:
-      "Online coaching done right. Weekly check-ins, video reviews, real-time WhatsApp support. Best investment of the year.",
-    videoUrl: "",
-    thumbnail: "",
-  },
-];
-
 export function Testimonials({ items = SITE_CONFIG.testimonials }: { items?: TestimonialItem[] }) {
   const [i, setI] = useState(0);
   const active = items[i] || items[0];
 
   return (
-    <section id="testimonials" className="py-24 md:py-36 bg-surface/30 border-y border-white/5">
+    <section id="testimonials" className="py-14 md:py-28 bg-surface/30 border-y border-white/5">
       <div className="container-px">
         <Reveal>
           <span className="eyebrow">Client Reviews</span>
@@ -749,9 +699,9 @@ export function Testimonials({ items = SITE_CONFIG.testimonials }: { items?: Tes
           </h2>
         </Reveal>
 
-        <div className="mt-12 grid lg:grid-cols-[1.2fr_1fr] gap-6">
-          <Reveal>
-            <div className="card-surface p-8 md:p-12 relative min-h-[320px] h-full flex flex-col justify-between">
+        <div className="mt-8 md:mt-12 grid lg:grid-cols-[1.2fr_1fr] gap-6">
+          <Reveal className="min-w-0">
+            <div className="card-surface p-5 sm:p-8 md:p-12 relative min-h-[260px] md:min-h-[320px] h-full flex flex-col justify-between">
               <div>
                 <Quote className="w-10 h-10 text-gold/30 mb-6" />
                 <motion.p
@@ -797,7 +747,7 @@ export function Testimonials({ items = SITE_CONFIG.testimonials }: { items?: Tes
               </div>
             </div>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal delay={0.1} className="min-w-0">
             <div className="h-full">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -834,8 +784,33 @@ export function Testimonials({ items = SITE_CONFIG.testimonials }: { items?: Tes
                         </div>
                       </div>
                     </div>
+                  ) : active.thumbnail ? (
+                    <div className="card-surface p-6 sm:p-8 h-full flex flex-col justify-between border border-white/5">
+                      <div>
+                        <span className="text-xs uppercase tracking-widest text-gold font-bold block mb-4">
+                          Client Spotlight
+                        </span>
+                        <div className="relative aspect-video rounded-xl overflow-hidden border border-white/10 bg-black shadow-2xl">
+                          <img
+                            src={active.thumbnail}
+                            alt={`${active.clientName} transformation`}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="mt-6">
+                          <div className="text-xs uppercase tracking-widest text-gold font-semibold">
+                            {active.transformationSummary}
+                          </div>
+                          <p className="mt-2 text-foreground/75 text-sm leading-relaxed">
+                            {active.clientName} — {active.clientRole}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   ) : (
-                    <div className="card-surface p-8 h-full flex flex-col justify-center items-center text-center min-h-[340px] border border-gold/15 shadow-[0_20px_50px_rgba(0,0,0,0.9),_0_0_30px_rgba(212,175,55,0.02)]">
+                    <div className="card-surface p-8 h-full flex flex-col justify-center items-center text-center min-h-[260px] md:min-h-[340px] border border-gold/15 shadow-[0_20px_50px_rgba(0,0,0,0.9),_0_0_30px_rgba(212,175,55,0.02)]">
                       {/* Center Play Icon with Coming Soon overlay */}
                       <div className="w-16 h-16 rounded-full bg-gold/10 border border-gold/20 grid place-items-center mb-6 shadow-[0_0_15px_rgba(212,175,55,0.1)]">
                         <div className="w-0 h-0 border-l-[12px] border-l-gold/40 border-y-[8px] border-y-transparent ml-1" />
@@ -866,38 +841,74 @@ export function Testimonials({ items = SITE_CONFIG.testimonials }: { items?: Tes
 }
 
 
-export function Reviews({ googleReviews = [] }: { settings?: SiteSettings; googleReviews?: GoogleReview[] }) {
+export function Reviews({
+  settings,
+  googleReviews = [],
+  googleRating = null,
+  googleReviewCount = null,
+}: {
+  settings?: SiteSettings;
+  googleReviews?: GoogleReview[];
+  googleRating?: number | null;
+  googleReviewCount?: number | null;
+}) {
   const GAP = 16;
 
-  // Use googleReviews if available, otherwise fall back to detailed mock reviews
-  const mockReviews: GoogleReview[] = [
-    {
-      author: "Alex P.",
-      timeDescription: "A month ago",
-      rating: 5,
-      text: "Best PT in Christchurch. Tailored, professional, results-driven. Ranjit took the time to understand my specific goals and recovery needs, crafting a program that fit around my busy schedule. After 3 months of consistent training, my strength has doubled, my mobility is back, and I feel more energized every day. Highly recommended to anyone looking for real, long-lasting fitness transformation!",
-    },
-    {
-      author: "Mia L.",
-      timeDescription: "2 weeks ago",
-      rating: 5,
-      text: "Patient with beginners. Ranjit makes the gym feel approachable. I used to be terrified of entering the free weights section, but with his guidance, proper form cues, and encouraging coaching style, I gained total confidence. The weekly check-ins and nutrition advice made a massive difference to my energy levels.",
-    },
-    {
-      author: "David T.",
-      timeDescription: "3 months ago",
-      rating: 5,
-      text: "Online coaching is on point. Worth every cent. The customized mobile app tracking, detailed exercise video breakdowns, and fast WhatsApp response times meant I never felt lost during my workouts. If you want structured training with genuine accountability, Ranjit is the coach to go to.",
-    },
-    {
-      author: "Emma S.",
-      timeDescription: "5 months ago",
-      rating: 5,
-      text: "Honest, knowledgeable, and genuinely invested in your progress. No BS routines or extreme diets — just real science-backed training and sustainable habits. I've lost 8kg while building lean muscle and improving my overall health.",
-    },
-  ];
+  const [syncedSummary, setSyncedSummary] = useState<{
+    reviews: GoogleReview[];
+    averageRating: number | null;
+    totalCount: number | null;
+  } | null>(null);
 
-  const activeReviews = googleReviews && googleReviews.length > 0 ? googleReviews : mockReviews;
+  useEffect(() => {
+    const initialCount = Array.isArray(googleReviews) ? googleReviews.length : 0;
+    if (initialCount > 13) return;
+
+    let cancelled = false;
+    fetch("/api/google-reviews")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (
+          !cancelled &&
+          data?.success &&
+          Array.isArray(data.reviews) &&
+          data.reviews.length > 0
+        ) {
+          setSyncedSummary({
+            reviews: data.reviews,
+            averageRating: typeof data.averageRating === "number" ? data.averageRating : null,
+            totalCount: typeof data.totalCount === "number" ? data.totalCount : null,
+          });
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [googleReviews]);
+
+  // Never render fabricated/mock reviews; use live Places + Sanity + verified historical baseline
+  const activeReviews =
+    syncedSummary?.reviews ?? (Array.isArray(googleReviews) ? googleReviews : []);
+  const effectiveRating = syncedSummary?.averageRating ?? googleRating;
+  const effectiveCount = syncedSummary?.totalCount ?? googleReviewCount;
+
+  const computedAvg =
+    activeReviews.length > 0
+      ? (
+          activeReviews.reduce((acc, item) => acc + (item.rating || 5), 0) /
+          activeReviews.length
+        ).toFixed(1)
+      : typeof effectiveRating === "number" && effectiveRating > 0
+        ? effectiveRating.toFixed(1)
+        : "4.9";
+  const countLabel =
+    typeof effectiveCount === "number" && effectiveCount > 0
+      ? `Based on ${effectiveCount} verified Google reviews`
+      : activeReviews.length > 0
+        ? `Based on ${activeReviews.length} verified Google reviews`
+        : "Verified client feedback on Google";
 
   // Carousel slider state & expansion states
   const [currentPage, setCurrentPage] = useState(0);
@@ -923,7 +934,7 @@ export function Reviews({ googleReviews = [] }: { settings?: SiteSettings; googl
   return (
     <section 
       id="reviews" 
-      className="py-24 md:py-36 overflow-hidden relative"
+      className="py-14 md:py-28 overflow-hidden relative"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => {
         if (!selectedReviewModal) setPaused(false);
@@ -932,8 +943,8 @@ export function Reviews({ googleReviews = [] }: { settings?: SiteSettings; googl
       onBlur={() => setPaused(false)}
     >
       <div className="container-px">
-        <div className="grid lg:grid-cols-[1fr_2fr] gap-10 items-start">
-          <Reveal>
+        <div className="grid lg:grid-cols-[1fr_2fr] gap-8 lg:gap-10 items-start">
+          <Reveal className="min-w-0">
             <div className="flex flex-col items-start">
               <span className="eyebrow">GOOGLE REVIEWS</span>
               <h2 className="mt-4 font-display font-black text-4xl md:text-5xl tracking-tight">
@@ -941,16 +952,16 @@ export function Reviews({ googleReviews = [] }: { settings?: SiteSettings; googl
               </h2>
               
               <div className="mt-6 flex items-center gap-3">
-                <div className="text-5xl font-display font-black text-white leading-none">5.0</div>
+                <div className="text-5xl font-display font-black text-white leading-none">
+                  {computedAvg}
+                </div>
                 <div>
                   <div className="flex gap-0.5">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star key={i} className="w-3.5 h-3.5 fill-gold text-gold" />
                     ))}
                   </div>
-                  <div className="text-[11px] text-muted-foreground mt-1">
-                    Based on verified Google reviews
-                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-1">{countLabel}</div>
                 </div>
               </div>
 
@@ -958,7 +969,7 @@ export function Reviews({ googleReviews = [] }: { settings?: SiteSettings; googl
                 Verified client feedback from our Google Business Profile.
               </p>
               <a
-                href={SITE_CONFIG.googleBusinessUrl}
+                href={settings?.googleBusinessUrl || SITE_CONFIG.googleBusinessUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-gold btn-gold-hover mt-6 inline-flex items-center text-xs !py-2.5 !px-6 rounded-full font-bold uppercase tracking-wider"
@@ -967,8 +978,34 @@ export function Reviews({ googleReviews = [] }: { settings?: SiteSettings; googl
               </a>
             </div>
           </Reveal>
-          <div className="w-full">
-            <div className="relative overflow-hidden px-4">
+          <div className="w-full min-w-0">
+            {activeReviews.length === 0 ? (
+              <div className="bg-[#181818] border border-white/10 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                <div className="space-y-2 max-w-md">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-gold">
+                      Google Business Profile
+                    </span>
+                  </div>
+                  <h3 className="font-display font-bold text-xl text-white">
+                    Read Verified Client Reviews on Google
+                  </h3>
+                  <p className="text-xs sm:text-sm text-foreground/70 leading-relaxed">
+                    Every review is verified directly on Google Maps — we never display placeholder
+                    or synthetic testimonials.
+                  </p>
+                </div>
+                <a
+                  href={settings?.googleBusinessUrl || SITE_CONFIG.googleBusinessUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-gold btn-gold-hover shrink-0 text-xs"
+                >
+                  Open Google Reviews
+                </a>
+              </div>
+            ) : (
+            <div className="relative overflow-hidden sm:px-4">
               <div className="overflow-hidden">
                 <motion.div
                   className="flex w-full [--translate-amount:calc(100%+16px)] sm:[--translate-amount:calc(50%+8px)] items-start"
@@ -1019,8 +1056,15 @@ export function Reviews({ googleReviews = [] }: { settings?: SiteSettings; googl
 
                           <div className="flex items-center gap-1.5 mb-2.5">
                             <div className="flex gap-0.5">
-                              {Array.from({ length: r.rating || 5 }).map((_, i) => (
-                                <Star key={i} className="w-3 h-3 fill-gold text-gold" />
+                              {Array.from({ length: 5 }).map((_, i) => (
+                                <Star
+                                  key={i}
+                                  className={`w-3 h-3 ${
+                                    i < (r.rating || 5)
+                                      ? "fill-gold text-gold"
+                                      : "text-white/20"
+                                  }`}
+                                />
                               ))}
                             </div>
                             {/* Blue Verified Badge */}
@@ -1096,6 +1140,7 @@ export function Reviews({ googleReviews = [] }: { settings?: SiteSettings; googl
                 </div>
               )}
             </div>
+            )}
           </div>
         </div>
       </div>
@@ -1148,8 +1193,15 @@ export function Reviews({ googleReviews = [] }: { settings?: SiteSettings; googl
               </div>
 
               <div className="flex gap-1 mb-4">
-                {Array.from({ length: selectedReviewModal.rating || 5 }).map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-gold text-gold" />
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={`w-4 h-4 ${
+                      i < (selectedReviewModal.rating || 5)
+                        ? "fill-gold text-gold"
+                        : "text-white/20"
+                    }`}
+                  />
                 ))}
               </div>
 
@@ -1194,12 +1246,13 @@ export function Process() {
     { t: "Results", d: "Measurable, sustainable, life-changing." },
   ];
   return (
-    <section id="process" className="py-24 md:py-36 relative overflow-hidden">
+    <section id="process" className="py-14 md:py-28 relative overflow-hidden">
       <div className="absolute inset-0 -z-10">
         <img
           src={training}
           alt=""
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover opacity-15"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-background via-background/90 to-background" />
@@ -1248,9 +1301,9 @@ export function Process() {
 export function FAQ({ items = SITE_CONFIG.faq }: { items?: Array<{ q: string; a: string }> }) {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section id="faq" className="py-24 md:py-36 bg-surface/30 border-y border-white/5">
-      <div className="container-px grid lg:grid-cols-[1fr_1.4fr] gap-12">
-        <Reveal>
+    <section id="faq" className="py-14 md:py-28 bg-surface/30 border-y border-white/5">
+      <div className="container-px grid lg:grid-cols-[1fr_1.4fr] gap-8 md:gap-12">
+        <Reveal className="min-w-0">
           <div>
             <span className="eyebrow">FAQ</span>
             <h2 className="mt-4 font-display font-black text-4xl md:text-5xl leading-[1.05]">
@@ -1269,7 +1322,7 @@ export function FAQ({ items = SITE_CONFIG.faq }: { items?: Array<{ q: string; a:
             </a>
           </div>
         </Reveal>
-        <div className="space-y-3">
+        <div className="space-y-3 min-w-0">
           {items.map((it, i) => (
             <Reveal key={i} delay={0.05 * i}>
               <div className="card-surface overflow-hidden">
@@ -1302,14 +1355,14 @@ export function FAQ({ items = SITE_CONFIG.faq }: { items?: Array<{ q: string; a:
 
 export function Social() {
   return (
-    <section className="py-24 md:py-36">
+    <section className="py-14 md:py-28">
       <div className="container-px">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
             <Reveal>
               <span className="eyebrow">Instagram · @kalerbodyfocus</span>
             </Reveal>
-            <Reveal delay={0.1}>
+            <Reveal delay={0.1} className="min-w-0">
               <h2 className="mt-4 font-display font-black text-4xl sm:text-5xl md:text-6xl">
                 Follow The <span className="text-gold-gradient">Journey.</span>
               </h2>
@@ -1364,9 +1417,9 @@ export function Contact({ settings }: { settings?: SiteSettings }) {
   const contactDescription = settings?.contactDescription || "Reach out directly — Ranjit responds personally to every inquiry.";
 
   return (
-    <section id="contact" className="py-24 md:py-36 bg-surface/30 border-y border-white/5">
-      <div className="container-px grid lg:grid-cols-2 gap-12">
-        <Reveal>
+    <section id="contact" className="py-14 md:py-28 bg-surface/30 border-y border-white/5">
+      <div className="container-px grid lg:grid-cols-2 gap-8 md:gap-12">
+        <Reveal className="min-w-0">
           <div>
             <span className="eyebrow">Contact</span>
             <h2 className="mt-4 font-display font-black text-4xl md:text-5xl leading-[1.05]">
@@ -1409,6 +1462,7 @@ export function Contact({ settings }: { settings?: SiteSettings }) {
                   href={c.h}
                   target={c.ext ? "_blank" : undefined}
                   rel="noopener noreferrer"
+                  onClick={(e) => c.h.startsWith("#") && e.preventDefault()}
                   aria-label={`${c.l}: ${c.v}`}
                   className="flex items-center gap-4 p-4 rounded-xl card-surface hover:border-gold/40 transition-colors"
                 >
@@ -1438,7 +1492,7 @@ export function Contact({ settings }: { settings?: SiteSettings }) {
           </div>
         </Reveal>
         <Reveal delay={0.1}>
-          <div className="card-surface overflow-hidden h-full min-h-[440px] relative">
+          <div className="card-surface overflow-hidden h-full min-h-[320px] md:min-h-[440px] relative">
             <iframe
               title="Christchurch map"
               src="https://www.google.com/maps?q=Christchurch%2C+New+Zealand&output=embed"
@@ -1463,7 +1517,7 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
   const contactEmail = settings?.contactEmail || SITE_CONFIG.contactEmail;
 
   return (
-    <footer className="py-14 border-t border-white/10">
+    <footer className="py-10 md:py-14 border-t border-white/10">
       <div className="container-px">
         <div className="grid md:grid-cols-4 gap-10">
           <div className="md:col-span-2">
@@ -1502,31 +1556,24 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
           <div>
             <div className="text-xs uppercase tracking-widest text-gold mb-4">Explore</div>
             <ul className="space-y-2 text-sm text-foreground/65">
-              <li>
-                <a href="#about" className="hover:text-gold">
-                  About
-                </a>
-              </li>
-              <li>
-                <a href="#personal" className="hover:text-gold">
-                  1-on-1 Training
-                </a>
-              </li>
-              <li>
-                <a href="#online" className="hover:text-gold">
-                  Online Coaching
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="hover:text-gold">
-                  Services
-                </a>
-              </li>
-              <li>
-                <a href="#inquiry" className="hover:text-gold">
-                  Apply
-                </a>
-              </li>
+              {[
+                { href: "#about", label: "About" },
+                { href: "#personal", label: "1-on-1 Training" },
+                { href: "#online", label: "Online Coaching" },
+                { href: "#services", label: "Services" },
+                { href: "#macro-calculator", label: "Macro Calculator" },
+                { href: "#inquiry", label: "Apply" },
+              ].map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={(e) => scrollToSection(link.href, e)}
+                    className="hover:text-gold"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
           <div>
@@ -1572,13 +1619,19 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
         </div>
         <div className="mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <div>© {new Date().getFullYear()} Kaler Body Focus. All rights reserved.</div>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-gold">
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <Link to="/privacy-policy" className="hover:text-gold transition-colors">
               Privacy Policy
-            </a>
-            <a href="#" className="hover:text-gold">
-              Terms & Conditions
-            </a>
+            </Link>
+            <Link to="/terms" className="hover:text-gold transition-colors">
+              Terms &amp; Conditions
+            </Link>
+            <Link to="/refund-policy" className="hover:text-gold transition-colors">
+              Refund Policy
+            </Link>
+            <Link to="/terms" hash="health-disclaimer" className="hover:text-gold transition-colors">
+              Health Disclaimer
+            </Link>
           </div>
         </div>
       </div>

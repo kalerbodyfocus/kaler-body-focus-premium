@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ChevronDown } from "lucide-react";
 import Logo from "./Logo";
 import { SiteSettings } from "@/lib/sanity";
+import { scrollToSection } from "@/lib/scroll";
 
 // ─── All anchor sections (used for active tracking & mobile menu) ────────────
 const allSections = [
@@ -14,6 +15,7 @@ const allSections = [
   { href: "#transformations",label: "Success Stories" },
   { href: "#reviews",        label: "Google Reviews" },
   { href: "#testimonials",   label: "Client Reviews" },
+  { href: "#macro-calculator", label: "Macro Calculator" },
   { href: "#faq",            label: "FAQ" },
   { href: "#contact",        label: "Contact" },
 ];
@@ -29,14 +31,16 @@ const desktopNav: NavItem[] = [
   {
     type: "dropdown", label: "Services",
     children: [
-      { href: "#personal", label: "Personal Training" },
-      { href: "#online",   label: "Online Coaching" },
-      { href: "#services", label: "Programs" },
+      { href: "#personal",         label: "Personal Training" },
+      { href: "#online",           label: "Online Coaching" },
+      { href: "#services",         label: "Programs" },
+      { href: "#macro-calculator", label: "Macro Calculator" },
     ],
   },
   { type: "link", href: "#transformations", label: "Success Stories" },
   { type: "link", href: "#reviews",         label: "Google Reviews" },
   { type: "link", href: "#testimonials",    label: "Client Reviews" },
+  { type: "link", href: "#macro-calculator", label: "Macro Calculator" },
   { type: "link", href: "#faq",             label: "FAQ" },
   { type: "link", href: "#contact",         label: "Contact" },
 ];
@@ -96,7 +100,10 @@ function Dropdown({
               <a
                 key={c.href}
                 href={c.href}
-                onClick={() => setOpen(false)}
+                onClick={(e) => {
+                  scrollToSection(c.href, e);
+                  setOpen(false);
+                }}
                 className={`block px-4 py-3 text-sm transition-colors ${
                   active === c.href
                     ? "text-gold bg-gold/8"
@@ -120,20 +127,31 @@ export default function Nav({ settings }: { settings?: SiteSettings }) {
   const [active, setActive] = useState("");
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 30);
-      const y = window.scrollY + 140;
+    let rafId = 0;
+    const updateActive = () => {
+      rafId = 0;
+      const isScrolled = window.scrollY > 30;
+      setScrolled((prev) => (prev === isScrolled ? prev : isScrolled));
+      const threshold = Math.max(200, Math.round(window.innerHeight * 0.32));
       for (let i = allSections.length - 1; i >= 0; i--) {
-        const el = document.querySelector(allSections[i].href) as HTMLElement | null;
-        if (el && el.offsetTop <= y) {
-          setActive(allSections[i].href);
+        const href = allSections[i].href;
+        if (!href.startsWith("#")) continue;
+        const el = document.querySelector(href) as HTMLElement | null;
+        if (el && el.getBoundingClientRect().top <= threshold) {
+          setActive((prev) => (prev === href ? prev : href));
           break;
         }
       }
     };
-    onScroll();
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateActive);
+    };
+    updateActive();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
@@ -155,18 +173,23 @@ export default function Nav({ settings }: { settings?: SiteSettings }) {
       >
         <div className="container-px flex items-center justify-between gap-4">
           {/* Logo */}
-          <a href="#home" className="flex items-center shrink-0">
+          <a
+            href="#home"
+            onClick={(e) => scrollToSection("#home", e)}
+            className="flex items-center shrink-0"
+          >
             <Logo variant="nav" scrolled={scrolled} />
           </a>
 
           {/* Desktop nav links */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
             {desktopNav.map((item) =>
               item.type === "link" ? (
                 <a
                   key={item.href}
                   href={item.href}
-                  className={`text-sm transition-colors relative ${
+                  onClick={(e) => scrollToSection(item.href, e)}
+                  className={`text-sm whitespace-nowrap transition-colors relative ${
                     active === item.href
                       ? "text-gold"
                       : "text-foreground/75 hover:text-foreground"
@@ -195,6 +218,7 @@ export default function Nav({ settings }: { settings?: SiteSettings }) {
           <div className="flex items-center gap-3">
             <a
               href="#inquiry"
+              onClick={(e) => scrollToSection("#inquiry", e)}
               className="hidden md:inline-flex btn-gold btn-gold-hover text-sm !py-2.5 !px-5 whitespace-nowrap"
             >
               Book Free Consultation
@@ -235,7 +259,10 @@ export default function Nav({ settings }: { settings?: SiteSettings }) {
                 <motion.a
                   key={l.href}
                   href={l.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(e) => {
+                    scrollToSection(l.href, e);
+                    setMenuOpen(false);
+                  }}
                   initial={{ opacity: 0, x: 30 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.05 + i * 0.04, duration: 0.4 }}
@@ -252,7 +279,10 @@ export default function Nav({ settings }: { settings?: SiteSettings }) {
 
               <motion.a
                 href="#inquiry"
-                onClick={() => setMenuOpen(false)}
+                onClick={(e) => {
+                  scrollToSection("#inquiry", e);
+                  setMenuOpen(false);
+                }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}

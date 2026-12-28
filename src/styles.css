@@ -73,13 +73,15 @@
   }
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
+    color-scheme: dark;
   }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -115,18 +117,23 @@
   background: linear-gradient(180deg, oklch(0.86 0.1 86), oklch(0.72 0.14 82));
   color: var(--ink);
   font-weight: 600;
-  padding: 0.95rem 1.6rem;
+  padding: 0.85rem 1.25rem;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   gap: 0.5rem;
+  max-width: 100%;
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
     filter 0.25s ease;
   box-shadow: 0 10px 30px -10px oklch(0.78 0.13 84 / 0.5);
-  white-space: nowrap;
+  @media (min-width: 640px) {
+    padding: 0.95rem 1.6rem;
+    white-space: nowrap;
+  }
 }
 @utility btn-gold-hover {
   &:hover {
@@ -140,16 +147,21 @@
   border: 1px solid oklch(1 0 0 / 0.25);
   color: var(--foreground);
   font-weight: 500;
-  padding: 0.95rem 1.6rem;
+  padding: 0.85rem 1.25rem;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   gap: 0.5rem;
+  max-width: 100%;
   transition: all 0.25s ease;
-  white-space: nowrap;
   background: oklch(1 0 0 / 0.04);
   backdrop-filter: blur(8px);
+  @media (min-width: 640px) {
+    padding: 0.95rem 1.6rem;
+    white-space: nowrap;
+  }
 }
 @utility btn-ghost-hover {
   &:hover {
@@ -180,4 +192,23 @@
   background: linear-gradient(180deg, oklch(0.13 0.005 60), oklch(0.1 0.005 60));
   border: 1px solid oklch(1 0 0 / 0.08);
   border-radius: 18px;
+}
+
+.obsidian-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(1 0 0 / 0.16) transparent;
+}
+.obsidian-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.obsidian-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.obsidian-scroll::-webkit-scrollbar-thumb {
+  background: oklch(1 0 0 / 0.16);
+  border-radius: 9999px;
+}
+.obsidian-scroll::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.78 0.13 84 / 0.55);
 }

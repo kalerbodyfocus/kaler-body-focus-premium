@@ -9,12 +9,109 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WelcomeRouteImport } from './routes/welcome'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as RescheduleRouteImport } from './routes/reschedule'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as OnlineCoachingRouteImport } from './routes/online-coaching'
+import { Route as MacroCalculatorRouteImport } from './routes/macro-calculator'
+import { Route as EnrollRouteImport } from './routes/enroll'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiWhatsappWebhookRouteImport } from './routes/api/whatsapp-webhook'
+import { Route as ApiWhatsappRemindersRouteImport } from './routes/api/whatsapp-reminders'
+import { Route as ApiVerifyWelcomeRouteImport } from './routes/api/verify-welcome'
+import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe-webhook'
+import { Route as ApiRescheduleConsultationRouteImport } from './routes/api/reschedule-consultation'
+import { Route as ApiMacroLeadsExportRouteImport } from './routes/api/macro-leads-export'
+import { Route as ApiMacroLeadRouteImport } from './routes/api/macro-lead'
 import { Route as ApiInquiryRouteImport } from './routes/api/inquiry'
+import { Route as ApiGoogleReviewsRouteImport } from './routes/api/google-reviews'
+import { Route as ApiCreateCheckoutRouteImport } from './routes/api/create-checkout'
+import { Route as ApiCoachingOfferRouteImport } from './routes/api/coaching-offer'
+import { Route as ApiCalWebhookRouteImport } from './routes/api/cal-webhook'
+import { Route as ApiBookingSlotsRouteImport } from './routes/api/booking-slots'
+import { Route as ApiBookConsultationRouteImport } from './routes/api/book-consultation'
 
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RescheduleRoute = RescheduleRouteImport.update({
+  id: '/reschedule',
+  path: '/reschedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnlineCoachingRoute = OnlineCoachingRouteImport.update({
+  id: '/online-coaching',
+  path: '/online-coaching',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MacroCalculatorRoute = MacroCalculatorRouteImport.update({
+  id: '/macro-calculator',
+  path: '/macro-calculator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnrollRoute = EnrollRouteImport.update({
+  id: '/enroll',
+  path: '/enroll',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWhatsappWebhookRoute = ApiWhatsappWebhookRouteImport.update({
+  id: '/api/whatsapp-webhook',
+  path: '/api/whatsapp-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWhatsappRemindersRoute = ApiWhatsappRemindersRouteImport.update({
+  id: '/api/whatsapp-reminders',
+  path: '/api/whatsapp-reminders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVerifyWelcomeRoute = ApiVerifyWelcomeRouteImport.update({
+  id: '/api/verify-welcome',
+  path: '/api/verify-welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe-webhook',
+  path: '/api/stripe-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRescheduleConsultationRoute =
+  ApiRescheduleConsultationRouteImport.update({
+    id: '/api/reschedule-consultation',
+    path: '/api/reschedule-consultation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMacroLeadsExportRoute = ApiMacroLeadsExportRouteImport.update({
+  id: '/api/macro-leads-export',
+  path: '/api/macro-leads-export',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMacroLeadRoute = ApiMacroLeadRouteImport.update({
+  id: '/api/macro-lead',
+  path: '/api/macro-lead',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiInquiryRoute = ApiInquiryRouteImport.update({
@@ -22,40 +119,329 @@ const ApiInquiryRoute = ApiInquiryRouteImport.update({
   path: '/api/inquiry',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGoogleReviewsRoute = ApiGoogleReviewsRouteImport.update({
+  id: '/api/google-reviews',
+  path: '/api/google-reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCreateCheckoutRoute = ApiCreateCheckoutRouteImport.update({
+  id: '/api/create-checkout',
+  path: '/api/create-checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCoachingOfferRoute = ApiCoachingOfferRouteImport.update({
+  id: '/api/coaching-offer',
+  path: '/api/coaching-offer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCalWebhookRoute = ApiCalWebhookRouteImport.update({
+  id: '/api/cal-webhook',
+  path: '/api/cal-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBookingSlotsRoute = ApiBookingSlotsRouteImport.update({
+  id: '/api/booking-slots',
+  path: '/api/booking-slots',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBookConsultationRoute = ApiBookConsultationRouteImport.update({
+  id: '/api/book-consultation',
+  path: '/api/book-consultation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/enroll': typeof EnrollRoute
+  '/macro-calculator': typeof MacroCalculatorRoute
+  '/online-coaching': typeof OnlineCoachingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/reschedule': typeof RescheduleRoute
+  '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
+  '/api/book-consultation': typeof ApiBookConsultationRoute
+  '/api/booking-slots': typeof ApiBookingSlotsRoute
+  '/api/cal-webhook': typeof ApiCalWebhookRoute
+  '/api/coaching-offer': typeof ApiCoachingOfferRoute
+  '/api/create-checkout': typeof ApiCreateCheckoutRoute
+  '/api/google-reviews': typeof ApiGoogleReviewsRoute
   '/api/inquiry': typeof ApiInquiryRoute
+  '/api/macro-lead': typeof ApiMacroLeadRoute
+  '/api/macro-leads-export': typeof ApiMacroLeadsExportRoute
+  '/api/reschedule-consultation': typeof ApiRescheduleConsultationRoute
+  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
+  '/api/verify-welcome': typeof ApiVerifyWelcomeRoute
+  '/api/whatsapp-reminders': typeof ApiWhatsappRemindersRoute
+  '/api/whatsapp-webhook': typeof ApiWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/enroll': typeof EnrollRoute
+  '/macro-calculator': typeof MacroCalculatorRoute
+  '/online-coaching': typeof OnlineCoachingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/reschedule': typeof RescheduleRoute
+  '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
+  '/api/book-consultation': typeof ApiBookConsultationRoute
+  '/api/booking-slots': typeof ApiBookingSlotsRoute
+  '/api/cal-webhook': typeof ApiCalWebhookRoute
+  '/api/coaching-offer': typeof ApiCoachingOfferRoute
+  '/api/create-checkout': typeof ApiCreateCheckoutRoute
+  '/api/google-reviews': typeof ApiGoogleReviewsRoute
   '/api/inquiry': typeof ApiInquiryRoute
+  '/api/macro-lead': typeof ApiMacroLeadRoute
+  '/api/macro-leads-export': typeof ApiMacroLeadsExportRoute
+  '/api/reschedule-consultation': typeof ApiRescheduleConsultationRoute
+  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
+  '/api/verify-welcome': typeof ApiVerifyWelcomeRoute
+  '/api/whatsapp-reminders': typeof ApiWhatsappRemindersRoute
+  '/api/whatsapp-webhook': typeof ApiWhatsappWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/enroll': typeof EnrollRoute
+  '/macro-calculator': typeof MacroCalculatorRoute
+  '/online-coaching': typeof OnlineCoachingRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/reschedule': typeof RescheduleRoute
+  '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
+  '/api/book-consultation': typeof ApiBookConsultationRoute
+  '/api/booking-slots': typeof ApiBookingSlotsRoute
+  '/api/cal-webhook': typeof ApiCalWebhookRoute
+  '/api/coaching-offer': typeof ApiCoachingOfferRoute
+  '/api/create-checkout': typeof ApiCreateCheckoutRoute
+  '/api/google-reviews': typeof ApiGoogleReviewsRoute
   '/api/inquiry': typeof ApiInquiryRoute
+  '/api/macro-lead': typeof ApiMacroLeadRoute
+  '/api/macro-leads-export': typeof ApiMacroLeadsExportRoute
+  '/api/reschedule-consultation': typeof ApiRescheduleConsultationRoute
+  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
+  '/api/verify-welcome': typeof ApiVerifyWelcomeRoute
+  '/api/whatsapp-reminders': typeof ApiWhatsappRemindersRoute
+  '/api/whatsapp-webhook': typeof ApiWhatsappWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/inquiry'
+  fullPaths:
+    | '/'
+    | '/enroll'
+    | '/macro-calculator'
+    | '/online-coaching'
+    | '/privacy-policy'
+    | '/refund-policy'
+    | '/reschedule'
+    | '/terms'
+    | '/welcome'
+    | '/api/book-consultation'
+    | '/api/booking-slots'
+    | '/api/cal-webhook'
+    | '/api/coaching-offer'
+    | '/api/create-checkout'
+    | '/api/google-reviews'
+    | '/api/inquiry'
+    | '/api/macro-lead'
+    | '/api/macro-leads-export'
+    | '/api/reschedule-consultation'
+    | '/api/stripe-webhook'
+    | '/api/verify-welcome'
+    | '/api/whatsapp-reminders'
+    | '/api/whatsapp-webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/inquiry'
-  id: '__root__' | '/' | '/api/inquiry'
+  to:
+    | '/'
+    | '/enroll'
+    | '/macro-calculator'
+    | '/online-coaching'
+    | '/privacy-policy'
+    | '/refund-policy'
+    | '/reschedule'
+    | '/terms'
+    | '/welcome'
+    | '/api/book-consultation'
+    | '/api/booking-slots'
+    | '/api/cal-webhook'
+    | '/api/coaching-offer'
+    | '/api/create-checkout'
+    | '/api/google-reviews'
+    | '/api/inquiry'
+    | '/api/macro-lead'
+    | '/api/macro-leads-export'
+    | '/api/reschedule-consultation'
+    | '/api/stripe-webhook'
+    | '/api/verify-welcome'
+    | '/api/whatsapp-reminders'
+    | '/api/whatsapp-webhook'
+  id:
+    | '__root__'
+    | '/'
+    | '/enroll'
+    | '/macro-calculator'
+    | '/online-coaching'
+    | '/privacy-policy'
+    | '/refund-policy'
+    | '/reschedule'
+    | '/terms'
+    | '/welcome'
+    | '/api/book-consultation'
+    | '/api/booking-slots'
+    | '/api/cal-webhook'
+    | '/api/coaching-offer'
+    | '/api/create-checkout'
+    | '/api/google-reviews'
+    | '/api/inquiry'
+    | '/api/macro-lead'
+    | '/api/macro-leads-export'
+    | '/api/reschedule-consultation'
+    | '/api/stripe-webhook'
+    | '/api/verify-welcome'
+    | '/api/whatsapp-reminders'
+    | '/api/whatsapp-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EnrollRoute: typeof EnrollRoute
+  MacroCalculatorRoute: typeof MacroCalculatorRoute
+  OnlineCoachingRoute: typeof OnlineCoachingRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
+  RescheduleRoute: typeof RescheduleRoute
+  TermsRoute: typeof TermsRoute
+  WelcomeRoute: typeof WelcomeRoute
+  ApiBookConsultationRoute: typeof ApiBookConsultationRoute
+  ApiBookingSlotsRoute: typeof ApiBookingSlotsRoute
+  ApiCalWebhookRoute: typeof ApiCalWebhookRoute
+  ApiCoachingOfferRoute: typeof ApiCoachingOfferRoute
+  ApiCreateCheckoutRoute: typeof ApiCreateCheckoutRoute
+  ApiGoogleReviewsRoute: typeof ApiGoogleReviewsRoute
   ApiInquiryRoute: typeof ApiInquiryRoute
+  ApiMacroLeadRoute: typeof ApiMacroLeadRoute
+  ApiMacroLeadsExportRoute: typeof ApiMacroLeadsExportRoute
+  ApiRescheduleConsultationRoute: typeof ApiRescheduleConsultationRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
+  ApiVerifyWelcomeRoute: typeof ApiVerifyWelcomeRoute
+  ApiWhatsappRemindersRoute: typeof ApiWhatsappRemindersRoute
+  ApiWhatsappWebhookRoute: typeof ApiWhatsappWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reschedule': {
+      id: '/reschedule'
+      path: '/reschedule'
+      fullPath: '/reschedule'
+      preLoaderRoute: typeof RescheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/online-coaching': {
+      id: '/online-coaching'
+      path: '/online-coaching'
+      fullPath: '/online-coaching'
+      preLoaderRoute: typeof OnlineCoachingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/macro-calculator': {
+      id: '/macro-calculator'
+      path: '/macro-calculator'
+      fullPath: '/macro-calculator'
+      preLoaderRoute: typeof MacroCalculatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enroll': {
+      id: '/enroll'
+      path: '/enroll'
+      fullPath: '/enroll'
+      preLoaderRoute: typeof EnrollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/whatsapp-webhook': {
+      id: '/api/whatsapp-webhook'
+      path: '/api/whatsapp-webhook'
+      fullPath: '/api/whatsapp-webhook'
+      preLoaderRoute: typeof ApiWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/whatsapp-reminders': {
+      id: '/api/whatsapp-reminders'
+      path: '/api/whatsapp-reminders'
+      fullPath: '/api/whatsapp-reminders'
+      preLoaderRoute: typeof ApiWhatsappRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/verify-welcome': {
+      id: '/api/verify-welcome'
+      path: '/api/verify-welcome'
+      fullPath: '/api/verify-welcome'
+      preLoaderRoute: typeof ApiVerifyWelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stripe-webhook': {
+      id: '/api/stripe-webhook'
+      path: '/api/stripe-webhook'
+      fullPath: '/api/stripe-webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reschedule-consultation': {
+      id: '/api/reschedule-consultation'
+      path: '/api/reschedule-consultation'
+      fullPath: '/api/reschedule-consultation'
+      preLoaderRoute: typeof ApiRescheduleConsultationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/macro-leads-export': {
+      id: '/api/macro-leads-export'
+      path: '/api/macro-leads-export'
+      fullPath: '/api/macro-leads-export'
+      preLoaderRoute: typeof ApiMacroLeadsExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/macro-lead': {
+      id: '/api/macro-lead'
+      path: '/api/macro-lead'
+      fullPath: '/api/macro-lead'
+      preLoaderRoute: typeof ApiMacroLeadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/inquiry': {
@@ -65,12 +451,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInquiryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/google-reviews': {
+      id: '/api/google-reviews'
+      path: '/api/google-reviews'
+      fullPath: '/api/google-reviews'
+      preLoaderRoute: typeof ApiGoogleReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/create-checkout': {
+      id: '/api/create-checkout'
+      path: '/api/create-checkout'
+      fullPath: '/api/create-checkout'
+      preLoaderRoute: typeof ApiCreateCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/coaching-offer': {
+      id: '/api/coaching-offer'
+      path: '/api/coaching-offer'
+      fullPath: '/api/coaching-offer'
+      preLoaderRoute: typeof ApiCoachingOfferRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cal-webhook': {
+      id: '/api/cal-webhook'
+      path: '/api/cal-webhook'
+      fullPath: '/api/cal-webhook'
+      preLoaderRoute: typeof ApiCalWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/booking-slots': {
+      id: '/api/booking-slots'
+      path: '/api/booking-slots'
+      fullPath: '/api/booking-slots'
+      preLoaderRoute: typeof ApiBookingSlotsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/book-consultation': {
+      id: '/api/book-consultation'
+      path: '/api/book-consultation'
+      fullPath: '/api/book-consultation'
+      preLoaderRoute: typeof ApiBookConsultationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EnrollRoute: EnrollRoute,
+  MacroCalculatorRoute: MacroCalculatorRoute,
+  OnlineCoachingRoute: OnlineCoachingRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
+  RescheduleRoute: RescheduleRoute,
+  TermsRoute: TermsRoute,
+  WelcomeRoute: WelcomeRoute,
+  ApiBookConsultationRoute: ApiBookConsultationRoute,
+  ApiBookingSlotsRoute: ApiBookingSlotsRoute,
+  ApiCalWebhookRoute: ApiCalWebhookRoute,
+  ApiCoachingOfferRoute: ApiCoachingOfferRoute,
+  ApiCreateCheckoutRoute: ApiCreateCheckoutRoute,
+  ApiGoogleReviewsRoute: ApiGoogleReviewsRoute,
   ApiInquiryRoute: ApiInquiryRoute,
+  ApiMacroLeadRoute: ApiMacroLeadRoute,
+  ApiMacroLeadsExportRoute: ApiMacroLeadsExportRoute,
+  ApiRescheduleConsultationRoute: ApiRescheduleConsultationRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
+  ApiVerifyWelcomeRoute: ApiVerifyWelcomeRoute,
+  ApiWhatsappRemindersRoute: ApiWhatsappRemindersRoute,
+  ApiWhatsappWebhookRoute: ApiWhatsappWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

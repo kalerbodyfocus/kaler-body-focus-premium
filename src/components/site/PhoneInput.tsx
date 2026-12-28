@@ -140,7 +140,7 @@ export function PhoneInput({
           onClick={() => setOpen(!open)}
           aria-haspopup="listbox"
           aria-expanded={open}
-          className={`flex items-center justify-between gap-2 h-12 bg-[#0B0B0B] border rounded-xl px-3.5 text-sm text-foreground hover:border-gold/40 hover:shadow-[0_0_15px_rgba(212,175,55,0.1)] focus:border-gold focus:outline-none transition-all duration-200 cursor-pointer select-none shrink-0 min-w-[115px] ${
+          className={`flex items-center justify-between gap-1.5 sm:gap-2 h-12 bg-[#0B0B0B] border rounded-xl px-2.5 sm:px-3.5 text-sm text-foreground hover:border-gold/40 hover:shadow-[0_0_15px_rgba(212,175,55,0.1)] focus:border-gold focus:outline-none transition-all duration-200 cursor-pointer select-none shrink-0 min-w-[96px] sm:min-w-[115px] ${
             open ? "border-gold ring-1 ring-gold/20" : "border-white/10"
           }`}
         >
@@ -163,7 +163,7 @@ export function PhoneInput({
             onChange(countryCode, val);
           }}
           placeholder={placeholder || "Phone Number"}
-          className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 h-12 focus:border-gold focus:outline-none transition-colors text-foreground placeholder:text-muted-foreground/60"
+          className="flex-1 min-w-0 w-full bg-white/5 border border-white/10 rounded-xl px-3 sm:px-4 h-12 focus:border-gold focus:outline-none transition-colors text-foreground placeholder:text-muted-foreground/60"
         />
       </div>
 
@@ -175,7 +175,7 @@ export function PhoneInput({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -5, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute z-50 w-[280px] left-0 top-[calc(100%-2.5rem)] mt-2 bg-[#0B0B0B] border border-gold/25 rounded-xl shadow-[0_10px_45px_-5px_rgba(0,0,0,0.95),_0_0_20px_rgba(212,175,55,0.06)] overflow-hidden"
+            className="absolute z-50 w-[280px] max-w-[calc(100vw-2.5rem)] left-0 top-[calc(100%-2.5rem)] mt-2 bg-[#0B0B0B] border border-gold/25 rounded-xl shadow-[0_10px_45px_-5px_rgba(0,0,0,0.95),_0_0_20px_rgba(212,175,55,0.06)] overflow-hidden"
           >
             <div className="flex items-center gap-2 px-3.5 py-3 border-b border-white/5 bg-white/[0.01]">
               <Search className="w-4 h-4 text-muted-foreground shrink-0" />

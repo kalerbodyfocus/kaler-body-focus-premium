@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import Nav from "@/components/site/Nav";
+import Preloader from "@/components/site/Preloader";
 import { ScrollProgress, FloatingActions, MobileStickyCTA } from "@/components/site/Floating";
 import {
   Hero,
@@ -16,6 +17,7 @@ import {
   Footer,
 } from "@/components/site/Sections";
 import { InquiryForm } from "@/components/site/InquiryForm";
+import { MacroCalculatorBanner } from "@/components/site/MacroCalculator";
 import { getSanityContent } from "@/lib/sanity";
 import ogImage from "@/assets/logo-full.png";
 
@@ -63,10 +65,20 @@ export const Route = createFileRoute("/")({
 });
 
 function Page() {
-  const { faqs, testimonials, transformations, services, settings, googleReviews } = Route.useLoaderData();
+  const {
+    faqs,
+    testimonials,
+    transformations,
+    services,
+    settings,
+    googleReviews,
+    googleRating,
+    googleReviewCount,
+  } = Route.useLoaderData();
 
   return (
     <main className="bg-background text-foreground">
+      <Preloader />
       <ScrollProgress />
       <Nav settings={settings} />
       <Hero settings={settings} />
@@ -76,8 +88,14 @@ function Page() {
       <Online settings={settings} />
       <Services items={services} />
       <Transformations items={transformations} />
-      <Reviews settings={settings} googleReviews={googleReviews} />
+      <Reviews
+        settings={settings}
+        googleReviews={googleReviews}
+        googleRating={googleRating}
+        googleReviewCount={googleReviewCount}
+      />
       <Testimonials items={testimonials} />
+      <MacroCalculatorBanner />
       <InquiryForm settings={settings} />
       <FAQ items={faqs} />
       <Contact settings={settings} />

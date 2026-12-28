@@ -1,5 +1,7 @@
 import { createClient } from "@sanity/client";
 import { SITE_CONFIG } from "@/config/site-config";
+import { type CoachingPricing, resolveLiveCoachingPricing } from "./stripe-pricing";
+import { VERIFIED_GOOGLE_REVIEWS } from "./verified-google-reviews";
 
 // Read environment variables
 const projectId = import.meta.env.VITE_SANITY_PROJECT_ID || process.env.SANITY_PROJECT_ID;
@@ -56,6 +58,12 @@ export interface GoogleReview {
   rating: number;
   timeDescription: string;
   text: string;
+}
+
+export interface GoogleReviewsSummary {
+  reviews: GoogleReview[];
+  averageRating: number | null;
+  totalCount: number | null;
 }
 
 // Site Settings interface
@@ -121,6 +129,30 @@ export interface SiteSettings {
   onlineFeatures?: string[];
   onlineImage?: string;
 
+  // Online Coaching Funnel (/online-coaching & /enroll)
+  onlineLandingImage?: string;
+  onlineLandingEyebrow?: string;
+  onlineLandingHeadline1?: string;
+  onlineLandingHeadlineAccent?: string;
+  onlineLandingHeadline2?: string;
+  onlineLandingSubtitle?: string;
+  onlineLandingHeroCta?: string;
+  onlineLandingHeroStatTag?: string;
+  onlineLandingHeroStatName?: string;
+  onlineLandingHeroStatValue?: string;
+  onlineLandingBadge1?: string;
+  onlineLandingBadge2?: string;
+  onlineLandingBadge3?: string;
+  onlineOfferBadge?: string;
+  onlineOfferTitle?: string;
+  onlineOfferDurationLabel?: string;
+  onlineOfferDescription?: string;
+  onlineOfferHighlights?: string[];
+  enrollHighlights?: string[];
+  onlineLandingInclusionsTitle?: string;
+  onlineLandingPortalTitle?: string;
+  onlineLandingPortalDescription?: string;
+
   contactTitle?: string;
   contactDescription?: string;
 }
@@ -133,6 +165,9 @@ export interface PageContent {
   services: ServiceItem[];
   settings: SiteSettings;
   googleReviews: GoogleReview[];
+  googleRating: number | null;
+  googleReviewCount: number | null;
+  coachingPricing: CoachingPricing;
 }
 
 // 1. Fetch FAQs
@@ -288,6 +323,41 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     onlineDescription: SITE_CONFIG.online.description,
     onlineFeatures: SITE_CONFIG.online.features,
 
+    onlineLandingEyebrow: "12-Week Online Coaching · NZ & Worldwide",
+    onlineLandingHeadline1: "Lose fat.",
+    onlineLandingHeadlineAccent: "Get stronger.",
+    onlineLandingHeadline2: "Without living in the gym.",
+    onlineLandingSubtitle:
+      "Personalised training & practical nutrition for busy people in New Zealand and overseas — coached in English, Punjabi & Hindi.",
+    onlineLandingHeroCta: "Book My Free Online Consultation",
+    onlineLandingHeroStatTag: "Featured Client Result",
+    onlineLandingHeroStatName: "Jobanpreet Singh",
+    onlineLandingHeroStatValue: "-16kg in 6 months",
+    onlineLandingBadge1: "REPs Registered",
+    onlineLandingBadge2: "6+ years coaching",
+    onlineLandingBadge3: "500+ sessions delivered",
+    onlineOfferBadge: "Founding Offer · First 5 Clients",
+    onlineOfferTitle: "12-Week Online Coaching",
+    onlineOfferDurationLabel: "in full",
+    onlineOfferDescription:
+      "Special founding rate for my first 5 founding online clients, then the price increases.",
+    onlineOfferHighlights: [
+      "Full 12 weeks structured coaching",
+      "English, Punjabi & Hindi support",
+      "Start with a free 30-min video call",
+    ],
+    enrollHighlights: [
+      "12 weeks structured training built around your lifestyle & equipment",
+      "Practical nutrition targets tailored for sustainable fat loss & strength",
+      "ABC Trainerize Pro app login delivered automatically to your inbox",
+      "Weekly progress check-ins, form reviews & 1-on-1 adjustments",
+      "Direct WhatsApp coaching support in English, Punjabi & Hindi",
+    ],
+    onlineLandingInclusionsTitle: "Everything you need to stay consistent and get results.",
+    onlineLandingPortalTitle: "ABC Trainerize Client Access",
+    onlineLandingPortalDescription:
+      "Already an enrolled coaching client? Sign in below to access your custom training plan, nutrition targets, and weekly check-ins.",
+
     contactTitle: SITE_CONFIG.contact.title,
     contactDescription: SITE_CONFIG.contact.description,
   };
@@ -353,6 +423,29 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         onlineDescription,
         onlineFeatures,
         "onlineImage": onlineImage.asset->url,
+
+        "onlineLandingImage": onlineLandingImage.asset->url,
+        onlineLandingEyebrow,
+        onlineLandingHeadline1,
+        onlineLandingHeadlineAccent,
+        onlineLandingHeadline2,
+        onlineLandingSubtitle,
+        onlineLandingHeroCta,
+        onlineLandingHeroStatTag,
+        onlineLandingHeroStatName,
+        onlineLandingHeroStatValue,
+        onlineLandingBadge1,
+        onlineLandingBadge2,
+        onlineLandingBadge3,
+        onlineOfferBadge,
+        onlineOfferTitle,
+        onlineOfferDurationLabel,
+        onlineOfferDescription,
+        onlineOfferHighlights,
+        enrollHighlights,
+        onlineLandingInclusionsTitle,
+        onlineLandingPortalTitle,
+        onlineLandingPortalDescription,
 
         contactTitle,
         contactDescription
@@ -421,6 +514,35 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       onlineFeatures: settings.onlineFeatures && settings.onlineFeatures.length > 0 ? settings.onlineFeatures : defaults.onlineFeatures,
       onlineImage: settings.onlineImage || defaults.onlineImage,
 
+      onlineLandingImage: settings.onlineLandingImage || undefined,
+      onlineLandingEyebrow: settings.onlineLandingEyebrow || defaults.onlineLandingEyebrow,
+      onlineLandingHeadline1: settings.onlineLandingHeadline1 || defaults.onlineLandingHeadline1,
+      onlineLandingHeadlineAccent: settings.onlineLandingHeadlineAccent || defaults.onlineLandingHeadlineAccent,
+      onlineLandingHeadline2: settings.onlineLandingHeadline2 || defaults.onlineLandingHeadline2,
+      onlineLandingSubtitle: settings.onlineLandingSubtitle || defaults.onlineLandingSubtitle,
+      onlineLandingHeroCta: settings.onlineLandingHeroCta || defaults.onlineLandingHeroCta,
+      onlineLandingHeroStatTag: settings.onlineLandingHeroStatTag || defaults.onlineLandingHeroStatTag,
+      onlineLandingHeroStatName: settings.onlineLandingHeroStatName || defaults.onlineLandingHeroStatName,
+      onlineLandingHeroStatValue: settings.onlineLandingHeroStatValue || defaults.onlineLandingHeroStatValue,
+      onlineLandingBadge1: settings.onlineLandingBadge1 || defaults.onlineLandingBadge1,
+      onlineLandingBadge2: settings.onlineLandingBadge2 || defaults.onlineLandingBadge2,
+      onlineLandingBadge3: settings.onlineLandingBadge3 || defaults.onlineLandingBadge3,
+      onlineOfferBadge: settings.onlineOfferBadge || defaults.onlineOfferBadge,
+      onlineOfferTitle: settings.onlineOfferTitle || defaults.onlineOfferTitle,
+      onlineOfferDurationLabel: settings.onlineOfferDurationLabel || defaults.onlineOfferDurationLabel,
+      onlineOfferDescription: settings.onlineOfferDescription || defaults.onlineOfferDescription,
+      onlineOfferHighlights:
+        settings.onlineOfferHighlights && settings.onlineOfferHighlights.length > 0
+          ? settings.onlineOfferHighlights
+          : defaults.onlineOfferHighlights,
+      enrollHighlights:
+        settings.enrollHighlights && settings.enrollHighlights.length > 0
+          ? settings.enrollHighlights
+          : defaults.enrollHighlights,
+      onlineLandingInclusionsTitle: settings.onlineLandingInclusionsTitle || defaults.onlineLandingInclusionsTitle,
+      onlineLandingPortalTitle: settings.onlineLandingPortalTitle || defaults.onlineLandingPortalTitle,
+      onlineLandingPortalDescription: settings.onlineLandingPortalDescription || defaults.onlineLandingPortalDescription,
+
       contactTitle: settings.contactTitle || defaults.contactTitle,
       contactDescription: settings.contactDescription || defaults.contactDescription,
     };
@@ -430,70 +552,269 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   }
 }
 
-// 6. Fetch Google Reviews from Places API (with server-side caching)
-let cachedReviews: GoogleReview[] | null = null;
-let cacheExpiry = 0;
+// 6. Hybrid Google Reviews (Sanity historical archive + live Google Places API v1 with 24h Places cache)
+const REVIEWS_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+let cachedPlacesData: {
+  liveReviews: GoogleReview[];
+  averageRating: number | null;
+  totalCount: number | null;
+} | null = null;
+let placesCacheExpiry = 0;
 
-export async function getGoogleReviews(): Promise<GoogleReview[]> {
-  const apiKey = process.env.GOOGLE_PLACES_API_KEY || import.meta.env.VITE_GOOGLE_PLACES_API_KEY;
-  const placeId = process.env.GOOGLE_PLACE_ID || import.meta.env.VITE_GOOGLE_PLACE_ID;
+function makeReviewDedupeKey(r: Pick<GoogleReview, "author" | "text">): string {
+  const cleanAuthor = r.author.trim().toLowerCase().replace(/\s+/g, " ");
+  const cleanText = r.text.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 120);
+  return `${cleanAuthor}::${cleanText}`;
+}
 
-  if (!apiKey || !placeId) {
-    return [];
+function makeSanityReviewDocId(r: GoogleReview): string {
+  const key = makeReviewDedupeKey(r);
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
   }
+  return `greview-${(hash >>> 0).toString(36)}`;
+}
 
-  const now = Date.now();
-  if (cachedReviews && now < cacheExpiry) {
-    return cachedReviews;
+interface SanityReviewsState {
+  reviews: GoogleReview[];
+  meta: {
+    averageRating?: number | null;
+    totalCount?: number | null;
+    lastSyncedAt?: string | null;
+  } | null;
+}
+
+function getSanityWriteClient() {
+  const writeToken = process.env.SANITY_API_TOKEN?.trim();
+  if (!writeToken || !projectId) return null;
+  return createClient({
+    projectId,
+    dataset,
+    apiVersion: "2024-03-11",
+    token: writeToken,
+    useCdn: false,
+  });
+}
+
+async function getSanityArchivedState(): Promise<SanityReviewsState> {
+  if (!client) return { reviews: [], meta: null };
+  try {
+    const data = await client.fetch<SanityReviewsState>(
+      `{
+        "reviews": *[_type == "googleReview"] | order(order asc, _createdAt desc) [0...100] {
+          author,
+          "avatar": coalesce(avatarUrl, avatar.asset->url),
+          rating,
+          timeDescription,
+          text
+        },
+        "meta": *[_id == "googleReviewsMeta"][0] {
+          averageRating,
+          totalCount,
+          lastSyncedAt
+        }
+      }`,
+    );
+    const rows = Array.isArray(data?.reviews)
+      ? data.reviews.filter((r) => Boolean(r?.author && r?.text))
+      : [];
+    return { reviews: rows, meta: data?.meta || null };
+  } catch (error) {
+    console.warn("Failed to fetch archived Google reviews from Sanity:", error);
+    return { reviews: [], meta: null };
   }
+}
+
+async function saveGoogleReviewsSyncState(
+  liveReviews: GoogleReview[],
+  existingKeys: Set<string>,
+  averageRating: number | null,
+  totalCount: number | null,
+): Promise<void> {
+  const writeClient = getSanityWriteClient();
+  if (!writeClient) return;
 
   try {
-    const url = `https://places.googleapis.com/v1/places/${placeId}?fields=reviews,rating,userRatingCount&key=${apiKey}`;
-    const res = await fetch(url, {
-      headers: {
-        "X-Goog-Api-Key": apiKey,
-        "X-Goog-FieldMask": "reviews,rating,userRatingCount"
-      }
+    const missing = liveReviews.filter((r) => r.text.trim() && !existingKeys.has(makeReviewDedupeKey(r)));
+    for (const review of missing) {
+      await writeClient.createIfNotExists({
+        _id: makeSanityReviewDocId(review),
+        _type: "googleReview",
+        author: review.author,
+        avatarUrl: review.avatar || "",
+        rating: review.rating || 5,
+        timeDescription: review.timeDescription || "Verified on Google",
+        text: review.text,
+      });
+    }
+
+    await writeClient.createOrReplace({
+      _id: "googleReviewsMeta",
+      _type: "googleReviewMeta",
+      averageRating,
+      totalCount,
+      lastSyncedAt: new Date().toISOString(),
     });
-
-    if (!res.ok) {
-      throw new Error(`Google Places API returned status ${res.status}`);
-    }
-
-    const data = await res.json();
-    if (!data.reviews || !Array.isArray(data.reviews)) {
-      return [];
-    }
-
-    const reviews: GoogleReview[] = data.reviews.map((r: any) => ({
-      author: r.authorAttribution?.displayName || "Anonymous",
-      avatar: r.authorAttribution?.photoUri || "",
-      rating: r.rating || 5,
-      timeDescription: r.relativePublishTimeDescription || "recently",
-      text: r.text?.text || "",
-    }));
-
-    cachedReviews = reviews;
-    cacheExpiry = now + 24 * 60 * 60 * 1000; // Cache for 24 hours
-
-    return reviews;
   } catch (error) {
-    console.error("Failed to fetch Google reviews:", error);
-    return cachedReviews || []; // Fallback to cache if available
+    console.warn("Could not save Google review sync state to Sanity:", error);
   }
+}
+
+export async function getGoogleReviewsSummary(): Promise<GoogleReviewsSummary> {
+  const now = Date.now();
+  const { reviews: archivedReviews, meta } = await getSanityArchivedState();
+
+  const lastSyncedMs = meta?.lastSyncedAt ? Date.parse(meta.lastSyncedAt) : NaN;
+  const isSanityCacheFresh =
+    Number.isFinite(lastSyncedMs) &&
+    now - lastSyncedMs < REVIEWS_CACHE_TTL_MS &&
+    archivedReviews.length > 0;
+
+  let liveReviews: GoogleReview[] = [];
+  let averageRating: number | null =
+    typeof meta?.averageRating === "number" ? meta.averageRating : null;
+  let totalCount: number | null =
+    typeof meta?.totalCount === "number" ? meta.totalCount : null;
+
+  if (isSanityCacheFresh) {
+    return {
+      reviews: archivedReviews.slice(0, 100),
+      averageRating,
+      totalCount,
+    };
+  }
+
+  if (cachedPlacesData && now < placesCacheExpiry) {
+    ({ liveReviews, averageRating, totalCount } = cachedPlacesData);
+  } else {
+    const apiKey = (
+      process.env.GOOGLE_PLACES_API_KEY ||
+      import.meta.env.VITE_GOOGLE_PLACES_API_KEY ||
+      ""
+    ).trim();
+    const placeId = (
+      process.env.GOOGLE_PLACE_ID ||
+      import.meta.env.VITE_GOOGLE_PLACE_ID ||
+      ""
+    ).trim();
+
+    if (apiKey && placeId) {
+      try {
+        const url = `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`;
+        const res = await fetch(url, {
+          headers: {
+            "X-Goog-Api-Key": apiKey,
+            "X-Goog-FieldMask": "reviews,rating,userRatingCount",
+          },
+        });
+
+        if (!res.ok) {
+          throw new Error(`Google Places API returned status ${res.status}`);
+        }
+
+        const data = (await res.json()) as {
+          rating?: number;
+          userRatingCount?: number;
+          reviews?: Array<{
+            authorAttribution?: { displayName?: string; photoUri?: string };
+            rating?: number;
+            relativePublishTimeDescription?: string;
+            text?: { text?: string };
+          }>;
+        };
+
+        if (typeof data.rating === "number") averageRating = data.rating;
+        if (typeof data.userRatingCount === "number") totalCount = data.userRatingCount;
+
+        if (Array.isArray(data.reviews)) {
+          liveReviews = data.reviews
+            .map((r) => ({
+              author: r.authorAttribution?.displayName || "Google Reviewer",
+              avatar: r.authorAttribution?.photoUri || "",
+              rating: r.rating || 5,
+              timeDescription: r.relativePublishTimeDescription || "Verified on Google",
+              text: r.text?.text || "",
+            }))
+            .filter((r) => r.text.trim().length > 0);
+        }
+
+        cachedPlacesData = { liveReviews, averageRating, totalCount };
+        placesCacheExpiry = now + REVIEWS_CACHE_TTL_MS;
+
+        const archivedKeys = new Set(archivedReviews.map(makeReviewDedupeKey));
+        await saveGoogleReviewsSyncState(liveReviews, archivedKeys, averageRating, totalCount);
+      } catch (error) {
+        console.error("Failed to fetch Google reviews from Places API:", error);
+      }
+    }
+  }
+
+  // Merge live Places API reviews first + archived Sanity historical reviews without duplicates
+  const seen = new Set<string>();
+  const merged: GoogleReview[] = [];
+  for (const r of liveReviews) {
+    const key = makeReviewDedupeKey(r);
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(r);
+    }
+  }
+
+  for (const r of archivedReviews) {
+    const key = makeReviewDedupeKey(r);
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(r);
+    }
+  }
+
+  // Always include verified historical Google reviews baseline so client-side navigation or unseeded dev never renders empty
+  for (const r of VERIFIED_GOOGLE_REVIEWS) {
+    const key = makeReviewDedupeKey(r);
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(r);
+    }
+  }
+
+  const finalList = merged.slice(0, 100);
+  const resolvedAvg =
+    averageRating ??
+    (finalList.length > 0
+      ? Number(
+          (
+            finalList.reduce((acc, item) => acc + (item.rating || 5), 0) /
+            finalList.length
+          ).toFixed(1),
+        )
+      : null);
+
+  return {
+    reviews: finalList,
+    averageRating: resolvedAvg,
+    totalCount: totalCount ?? (finalList.length > 0 ? finalList.length : null),
+  };
+}
+
+export async function getGoogleReviews(): Promise<GoogleReview[]> {
+  const summary = await getGoogleReviewsSummary();
+  return summary.reviews;
 }
 
 // 7. Consolidated fetching function
 export async function getSanityContent(): Promise<PageContent> {
-  const [faqs, testimonials, transformations, services, settings] = await Promise.all([
-    getFaqs(),
-    getTestimonials(),
-    getTransformations(),
-    getServices(),
-    getSiteSettings(),
-  ]);
-
-  const googleReviews = await getGoogleReviews();
+  const [faqs, testimonials, transformations, services, settings, reviewSummary, coachingPricing] =
+    await Promise.all([
+      getFaqs(),
+      getTestimonials(),
+      getTransformations(),
+      getServices(),
+      getSiteSettings(),
+      getGoogleReviewsSummary(),
+      resolveLiveCoachingPricing(),
+    ]);
 
   return {
     faqs,
@@ -501,6 +822,70 @@ export async function getSanityContent(): Promise<PageContent> {
     transformations,
     services,
     settings,
-    googleReviews,
+    googleReviews: reviewSummary.reviews,
+    googleRating: reviewSummary.averageRating,
+    googleReviewCount: reviewSummary.totalCount,
+    coachingPricing,
   };
+}
+
+export interface MacroLeadArchiveRecord {
+  fullName: string;
+  email: string;
+  whatsapp: string;
+  privacyConsent: boolean;
+  consentTimestamp: string;
+  goal: string;
+  targetCalories: number;
+  proteinGrams: number;
+  carbsGrams: number;
+  fatGrams: number;
+  tdee: number;
+  inputsSummary: string;
+}
+
+export async function saveMacroLeadToSanity(
+  lead: MacroLeadArchiveRecord,
+): Promise<{ ok: boolean; skipped?: boolean }> {
+  const writeClient = getSanityWriteClient();
+  if (!writeClient) {
+    return { ok: false, skipped: true };
+  }
+  try {
+    await writeClient.create({
+      _type: "macroLead",
+      ...lead,
+    });
+    return { ok: true };
+  } catch (err) {
+    console.warn("Failed to archive macro lead to Sanity:", err);
+    return { ok: false };
+  }
+}
+
+export async function listMacroLeadsFromSanity(): Promise<MacroLeadArchiveRecord[]> {
+  const readClient = getSanityWriteClient() || client;
+  if (!readClient) return [];
+  try {
+    const docs = await readClient.fetch<MacroLeadArchiveRecord[]>(
+      `*[_type == "macroLead"] | order(consentTimestamp desc, _createdAt desc) [0...5000] {
+        fullName,
+        email,
+        whatsapp,
+        privacyConsent,
+        consentTimestamp,
+        goal,
+        targetCalories,
+        proteinGrams,
+        carbsGrams,
+        fatGrams,
+        tdee,
+        inputsSummary
+      }`,
+    );
+    return Array.isArray(docs) ? docs : [];
+  } catch (err) {
+    console.warn("Failed to list macro leads from Sanity:", err);
+    return [];
+  }
 }

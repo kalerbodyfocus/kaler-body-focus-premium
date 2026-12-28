@@ -67,48 +67,18 @@ export const SITE_CONFIG = {
       testimonialText:
         "I've been training with Ranjit for 16 months. When I started, my goal was to increase my upper body muscle strength and improve my balance. It has worked really well for me, and I've seen massive improvements.",
       videoUrl: "/testimonial1.mp4",
-      thumbnail: "/assets/online.jpg",
-    },
-    {
-      id: "testimonial-2",
-      clientName: "James K.",
-      clientRole: "Father of Two",
-      transformationSummary: "Gym Consistency & Strength Gains",
-      testimonialText:
-        "I've worked with three trainers before Kaler Body Focus. The difference is the accountability — he actually shows up for you.",
-      videoUrl: "",
-      thumbnail: "",
-    },
-    {
-      id: "testimonial-3",
-      clientName: "Priya N.",
-      clientRole: "First-Time Lifter",
-      transformationSummary: "Squatting Double Her Starting Weight",
-      testimonialText:
-        "I came in nervous. Ranjit built my confidence rep by rep. I'm now squatting double what I started with.",
-      videoUrl: "",
-      thumbnail: "",
-    },
-    {
-      id: "testimonial-4",
-      clientName: "Tom R.",
-      clientRole: "Online Client (UK)",
-      transformationSummary: "Accountability & Technique Mastery",
-      testimonialText:
-        "Online coaching done right. Weekly check-ins, video reviews, real-time WhatsApp support. Best investment of the year.",
-      videoUrl: "",
       thumbnail: "",
     },
   ],
 
-  transformations: [
-    { tag: "Fat Loss", value: "-18kg", text: "12-week transformation", clientName: "Sarah M." },
-    { tag: "Muscle Gain", value: "+9kg", text: "Lean tissue in 24 weeks", clientName: "James K." },
-    { tag: "Strength", value: "+45%", text: "Total compound lifts", clientName: "Tom R." },
-    { tag: "Body Recomp", value: "-12%", text: "Body fat reduction", clientName: "Priya N." },
-    { tag: "Confidence", value: "100%", text: "Lifestyle reset", clientName: "Judith" },
-    { tag: "Performance", value: "PR", text: "First pull-up unlocked", clientName: "Aroha W." },
-  ],
+  transformations: [] as Array<{
+    clientName?: string;
+    tag: string;
+    value: string;
+    text: string;
+    beforeImage?: string;
+    afterImage?: string;
+  }>,
 
   // Default copies for editable sections
   hero: {
@@ -121,6 +91,7 @@ export const SITE_CONFIG = {
     stat3: { value: 7, suffix: "+", label: "Years Coaching" },
   },
   trustBar: [
+    "REPs Registered Personal Trainer",
     "Evidence-Based Training",
     "Christchurch Personal Training",
     "Online Coaching Worldwide",

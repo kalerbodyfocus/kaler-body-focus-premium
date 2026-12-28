@@ -396,7 +396,7 @@ export function InquiryForm({ settings }: { settings?: SiteSettings }) {
   };
 
   return (
-    <section id="inquiry" className="py-24 md:py-36">
+    <section id="inquiry" className="py-14 md:py-28">
       {/* Honeypot field — hidden from real users, catches bots */}
       <input
         type="text"
@@ -407,8 +407,8 @@ export function InquiryForm({ settings }: { settings?: SiteSettings }) {
         style={{ display: "none" }}
       />
       <div className="container-px">
-        <div className="grid lg:grid-cols-[1fr_2fr] gap-10 lg:gap-16">
-          <Reveal>
+        <div className="grid lg:grid-cols-[1fr_2fr] gap-8 lg:gap-16">
+          <Reveal className="min-w-0">
             <div className="lg:sticky lg:top-32">
               <span className="eyebrow">Apply for Coaching</span>
               <h2 className="mt-4 font-display font-black text-4xl md:text-5xl leading-[1.05]">
@@ -436,8 +436,8 @@ export function InquiryForm({ settings }: { settings?: SiteSettings }) {
             </div>
           </Reveal>
 
-          <Reveal delay={0.1}>
-            <div className="card-surface p-6 sm:p-10">
+          <Reveal delay={0.1} className="min-w-0">
+            <div className="card-surface p-5 sm:p-10">
               <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden mb-8">
                 <motion.div
                   initial={false}
@@ -497,7 +497,7 @@ export function InquiryForm({ settings }: { settings?: SiteSettings }) {
                       >
                         Return to Homepage
                       </button>
-                    </div>.
+                    </div>
                   </motion.div>
                 ) : (
                   <motion.div
@@ -614,11 +614,11 @@ export function InquiryForm({ settings }: { settings?: SiteSettings }) {
                       </div>
                     )}
 
-                    <div className="mt-10 flex items-center justify-between gap-3">
+                    <div className="mt-8 sm:mt-10 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
                       <button
                         onClick={() => setStep((s) => Math.max(0, s - 1))}
                         disabled={step === 0}
-                        className="btn-ghost btn-ghost-hover disabled:opacity-30 disabled:pointer-events-none"
+                        className="btn-ghost btn-ghost-hover w-full sm:w-auto disabled:opacity-30 disabled:pointer-events-none"
                       >
                         <ArrowLeft className="w-4 h-4" /> Back
                       </button>
@@ -627,7 +627,7 @@ export function InquiryForm({ settings }: { settings?: SiteSettings }) {
                           type="button"
                           onClick={handleContinue}
                           disabled={!isStepValid()}
-                          className="btn-gold btn-gold-hover disabled:opacity-40 disabled:pointer-events-none"
+                          className="btn-gold btn-gold-hover w-full sm:w-auto disabled:opacity-40 disabled:pointer-events-none"
                         >
                           Continue <ArrowRight className="w-4 h-4" />
                         </button>
@@ -636,7 +636,7 @@ export function InquiryForm({ settings }: { settings?: SiteSettings }) {
                           type="button"
                           onClick={handleSubmit(onSubmit)}
                           disabled={submitting || !isStepValid()}
-                          className="btn-gold btn-gold-hover disabled:opacity-40"
+                          className="btn-gold btn-gold-hover w-full sm:w-auto disabled:opacity-40"
                         >
                           {submitting ? (
                             <>

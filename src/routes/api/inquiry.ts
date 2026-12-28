@@ -1,47 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { sendConsultationEmail } from "../../lib/email-service";
-
-// ─── Rate Limiter (in-memory, per IP) ────────────────────────────────────────
-const RATE_LIMIT_MAX = 5;        // max requests
-const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour in ms
-
-const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
-
-function checkRateLimit(ip: string): { allowed: boolean; retryAfterMs: number } {
-  const now = Date.now();
-  const record = rateLimitStore.get(ip);
-
-  if (!record || now > record.resetAt) {
-    // First request from this IP or window expired — reset
-    rateLimitStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW });
-    return { allowed: true, retryAfterMs: 0 };
-  }
-
-  if (record.count >= RATE_LIMIT_MAX) {
-    return { allowed: false, retryAfterMs: record.resetAt - now };
-  }
-
-  record.count++;
-  return { allowed: true, retryAfterMs: 0 };
-}
-
-// Periodically clean up expired entries to prevent memory growth
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, record] of rateLimitStore.entries()) {
-    if (now > record.resetAt) rateLimitStore.delete(ip);
-  }
-}, 15 * 60 * 1000); // every 15 minutes
-
-// ─── Input Sanitiser ──────────────────────────────────────────────────────────
-/** Strip HTML/script tags and trim whitespace to prevent XSS in email output */
-function sanitizeString(value: string): string {
-  return value
-    .replace(/<[^>]*>/g, "")   // strip HTML tags
-    .replace(/javascript:/gi, "") // strip JS protocol
-    .trim();
-}
+import {
+  checkRateLimit,
+  getClientIp,
+  jsonResponse,
+  parseJsonBody,
+  sanitizeRecord,
+} from "../../lib/request-security";
 
 // ─── Validation Schema ────────────────────────────────────────────────────────
 const inquirySchema = z.object({
@@ -83,6 +49,7 @@ const inquirySchema = z.object({
   duration:    z.string().max(100).optional(),
   budget:      z.string().max(100).optional(),
   startDate:   z.string().max(50).optional(),
+  preferredLanguage: z.string().max(50).optional(),
 });
 
 // ─── Route Handler ────────────────────────────────────────────────────────────
@@ -91,95 +58,55 @@ export const Route = createFileRoute("/api/inquiry")({
     handlers: {
       POST: async ({ request }) => {
         // ── 1. Rate Limit ──
-        const ip =
-          request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-          request.headers.get("x-real-ip") ||
-          "unknown";
-
-        const { allowed, retryAfterMs } = checkRateLimit(ip);
+        const ip = getClientIp(request);
+        const { allowed, retryAfterSecs } = checkRateLimit("inquiry", ip, 5, 60 * 60 * 1000);
         if (!allowed) {
-          const retryAfterSecs = Math.ceil(retryAfterMs / 1000);
-          return new Response(
-            JSON.stringify({
-              success: false,
-              error: "Too many requests. Please try again later.",
-            }),
-            {
-              status: 429,
-              headers: {
-                "Content-Type": "application/json",
-                "Retry-After": String(retryAfterSecs),
-              },
-            },
+          return jsonResponse(
+            { success: false, error: "Too many requests. Please try again later." },
+            429,
+            { "Retry-After": String(retryAfterSecs) },
           );
         }
 
-        try {
-          // ── 2. Parse & Validate ──
-          const body = await request.json();
-          const parsed = inquirySchema.parse(body);
+        // ── 2. Content-Type & Size Guard ──
+        const parsedBody = await parseJsonBody(request);
+        if (!parsedBody.ok) return parsedBody.response;
 
-          // ── 3. Honeypot Check ──
+        try {
+          // ── 3. Validate ──
+          const parsed = inquirySchema.parse(parsedBody.data);
+
+          // ── 4. Honeypot Check ──
           if (parsed._hp && parsed._hp.length > 0) {
-            // Silently reject bot submissions (return success so bots don't know)
-            return new Response(JSON.stringify({ success: true }), {
-              status: 200,
-              headers: { "Content-Type": "application/json" },
-            });
+            return jsonResponse({ success: true }, 200);
           }
 
-          // ── 4. Sanitise Inputs ──
-          const sanitized = {
-            ...parsed,
-            fullName:   sanitizeString(parsed.fullName),
-            email:      parsed.email,
-            phone:      sanitizeString(parsed.phone),
-            goal:       sanitizeString(parsed.goal),
-            goalNotes:  parsed.goalNotes  ? sanitizeString(parsed.goalNotes)  : undefined,
-            medical:    parsed.medical    ? sanitizeString(parsed.medical)    : undefined,
-            medications:parsed.medications? sanitizeString(parsed.medications): undefined,
-            struggle:   parsed.struggle   ? sanitizeString(parsed.struggle)   : undefined,
-            motivation: parsed.motivation ? sanitizeString(parsed.motivation) : undefined,
-            outcome:    parsed.outcome    ? sanitizeString(parsed.outcome)    : undefined,
-            referral:   parsed.referral   ? sanitizeString(parsed.referral)   : undefined,
-          };
+          // ── 5. Sanitise All Inputs Uniformly ──
+          const sanitized = sanitizeRecord(parsed);
 
-          // ── 5. Send Email ──
+          // ── 6. Send Email ──
           await sendConsultationEmail(sanitized);
 
-          return new Response(JSON.stringify({ success: true }), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          });
-
+          return jsonResponse({ success: true }, 200);
         } catch (error: unknown) {
-          // ── 6. Error Handling — never leak internal details to client ──
           if (error instanceof z.ZodError) {
-            return new Response(
-              JSON.stringify({
-                success: false,
-                error: "Validation failed",
-                details: error.issues,
-              }),
+            return jsonResponse(
               {
-                status: 400,
-                headers: { "Content-Type": "application/json" },
+                success: false,
+                error: error.issues[0]?.message || "Validation failed",
               },
+              400,
             );
           }
 
-          // Log full error server-side only
           console.error("[API /inquiry] Unhandled error:", error);
 
-          return new Response(
-            JSON.stringify({
+          return jsonResponse(
+            {
               success: false,
               error: "Something went wrong. Please try again or contact us directly.",
-            }),
-            {
-              status: 500,
-              headers: { "Content-Type": "application/json" },
             },
+            500,
           );
         }
       },

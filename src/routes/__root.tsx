@@ -104,17 +104,32 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const rawGaId = (import.meta.env.VITE_GA4_MEASUREMENT_ID as string | undefined)?.trim() || "";
+  const rawPixelId = (import.meta.env.VITE_META_PIXEL_ID as string | undefined)?.trim() || "";
+  const gaId = /^[A-Za-z0-9_-]{4,32}$/.test(rawGaId) ? rawGaId : "";
+  const pixelId = /^\d{6,24}$/.test(rawPixelId) ? rawPixelId : "";
+
   return (
     <html lang="en">
       <head>
         <HeadContent />
-        {/* AMP Core Runtime & AMP Iframe Script for Live Google Reviews */}
-        <script async src="https://cdn.ampproject.org/v0.js" />
-        <script
-          async
-          {...{ "custom-element": "amp-iframe" }}
-          src="https://cdn.ampproject.org/v0/amp-iframe-0.1.js"
-        />
+        {gaId && (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}',{send_page_view:false});`,
+              }}
+            />
+          </>
+        )}
+        {pixelId && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixelId}');`,
+            }}
+          />
+        )}
       </head>
       <body>
         {children}

@@ -511,6 +511,7 @@ export interface MacroEmailPayload {
   privacyConsent: boolean;
   consentTimestampNz: string;
   siteUrl: string;
+  coachingPriceDisplay?: string;
   inputs: {
     age: number;
     sex: string;
@@ -546,12 +547,17 @@ export async function sendMacroCalculatorEmails(
   const cleanEmail = escapeHtml(payload.email.trim());
   const cleanWa = escapeHtml(payload.whatsapp.trim());
   const waDigits = payload.whatsapp.replace(/[^\d]/g, "");
+  const whatsappDisplayHtml =
+    waDigits.length >= 5
+      ? `<a href="https://wa.me/${waDigits}" style="color:#4ade80;">${cleanWa} (Chat on WhatsApp)</a>`
+      : `<span style="color:#a8a294;">Not provided</span>`;
   const calStr = Math.round(payload.results.calories).toLocaleString("en-NZ");
   const tdeeStr = Math.round(payload.results.tdee).toLocaleString("en-NZ");
   const pStr = Math.round(payload.results.protein).toLocaleString("en-NZ");
   const cStr = Math.round(payload.results.carbs).toLocaleString("en-NZ");
   const fStr = Math.round(payload.results.fat).toLocaleString("en-NZ");
   const coachingUrl = `${payload.siteUrl.replace(/\/$/, "")}/online-coaching`;
+  const priceDisplay = payload.coachingPriceDisplay || "NZ$350";
 
   const breakdownHtml = payload.results.breakdownRows
     .map(
@@ -615,10 +621,17 @@ export async function sendMacroCalculatorEmails(
         <p style="font-size:11px;color:#8e8a80;margin:16px 0 22px;line-height:1.5;">
           These are estimates using the Mifflin-St Jeor equation, not medical advice. Adjust from your 2–3 week weight trend, waist, performance and hunger.
         </p>
-        <div style="text-align:center;">
+        <div style="background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.45);border-radius:14px;padding:20px;text-align:center;">
+          <h3 style="margin:0 0 8px;font-size:18px;color:#ffffff;font-weight:800;">Want help hitting these targets?</h3>
+          <p style="margin:0 0 16px;font-size:13px;color:#e5dfd2;line-height:1.55;">
+            12-Week Online Coaching <strong>${escapeHtml(priceDisplay)}</strong> — personalised Trainerize programme, nutrition guidance, weekly check-ins, WhatsApp support.
+          </p>
           <a href="${escapeHtml(coachingUrl)}" style="display:inline-block;background:#d4af37;color:#111111;font-weight:800;font-size:14px;padding:13px 24px;border-radius:999px;text-decoration:none;">
-            Explore 12-Week Online Coaching →
+            Book Free 30-Min Consultation &rarr;
           </a>
+          <p style="margin:14px 0 0;font-size:12px;color:#c4beb0;">
+            Or <a href="https://instagram.com/kalerbodyfocus" style="color:#f2d06b;text-decoration:underline;font-weight:700;">DM &ldquo;FAT LOSS&rdquo; on Instagram (@kalerbodyfocus)</a>
+          </p>
         </div>
       </div>
       <div style="padding:18px 24px;border-top:1px solid #242429;text-align:center;font-size:11px;color:#8e8a80;">
@@ -629,14 +642,22 @@ export async function sendMacroCalculatorEmails(
 </body>
 </html>`;
 
-  const visitorSent = await dispatchHtmlEmail({
-    to: payload.email.trim(),
-    subject: "Your Free Daily Macro Targets — Kaler Body Focus",
-    htmlContent: visitorHtml,
-    replyTo: process.env.EMAIL_TO || "kalerbodyfocus@gmail.com",
-    logLabel: "Macro Visitor Copy",
-    logDetails: { to: payload.email, calories: calStr, protein: pStr, carbs: cStr, fat: fStr },
-  });
+  let visitorSent = false;
+  try {
+    visitorSent = await dispatchHtmlEmail({
+      to: payload.email.trim(),
+      subject: "Your Free Daily Macro Targets — Kaler Body Focus",
+      htmlContent: visitorHtml,
+      replyTo: process.env.EMAIL_TO || "kalerbodyfocus@gmail.com",
+      logLabel: "Macro Visitor Copy",
+      logDetails: { to: payload.email, calories: calStr, protein: pStr, carbs: cStr, fat: fStr },
+    });
+  } catch (err) {
+    console.warn(
+      "[Email] Macro visitor copy delivery failed (verify your Resend sending domain / EMAIL_FROM):",
+      err,
+    );
+  }
 
   // Strict privacy guardrail: Coach Ranjit only receives lead details when privacy consent was explicitly ticked
   if (!payload.privacyConsent) {
@@ -657,7 +678,7 @@ export async function sendMacroCalculatorEmails(
       <div style="padding:22px 24px;font-size:13px;line-height:1.6;">
         <p style="margin:0 0 8px;"><strong>Name:</strong> ${cleanName}</p>
         <p style="margin:0 0 8px;"><strong>Email:</strong> <a href="mailto:${cleanEmail}" style="color:#d4af37;">${cleanEmail}</a></p>
-        <p style="margin:0 0 16px;"><strong>WhatsApp:</strong> <a href="https://wa.me/${waDigits}" style="color:#4ade80;">${cleanWa} (Chat on WhatsApp)</a></p>
+        <p style="margin:0 0 16px;"><strong>WhatsApp:</strong> ${whatsappDisplayHtml}</p>
         <div style="background:#16161b;border:1px solid #2b2b31;border-radius:10px;padding:14px;margin-bottom:14px;">
           <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:#d4af37;font-weight:700;margin-bottom:6px;">Calculated Results</div>
           <div><strong>Calories:</strong> ${calStr} kcal/day (TDEE: ${tdeeStr} kcal)</div>
@@ -676,14 +697,19 @@ export async function sendMacroCalculatorEmails(
 </body>
 </html>`;
 
-  const coachSent = await dispatchHtmlEmail({
-    to: coachEmail,
-    subject: `New Macro Lead – ${payload.fullName.replace(/[\r\n]+/g, " ").trim()} (${calStr} kcal)`,
-    htmlContent: coachHtml,
-    replyTo: payload.email.trim(),
-    logLabel: "Macro Coach Lead",
-    logDetails: { name: payload.fullName, email: payload.email, whatsapp: payload.whatsapp, calories: calStr },
-  });
+  let coachSent = false;
+  try {
+    coachSent = await dispatchHtmlEmail({
+      to: coachEmail,
+      subject: `New Macro Lead – ${payload.fullName.replace(/[\r\n]+/g, " ").trim()} (${calStr} kcal)`,
+      htmlContent: coachHtml,
+      replyTo: payload.email.trim(),
+      logLabel: "Macro Coach Lead",
+      logDetails: { name: payload.fullName, email: payload.email, whatsapp: payload.whatsapp || "Not provided", calories: calStr },
+    });
+  } catch (err) {
+    console.warn("[Email] Macro coach notification delivery failed:", err);
+  }
 
   return { visitorSent, coachSent };
 }

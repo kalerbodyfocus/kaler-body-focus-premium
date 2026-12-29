@@ -5,12 +5,13 @@ import { sendMacroCalculatorEmails } from "../../lib/email-service";
 import { calculateMacroTargets, SESSION_LABELS } from "../../lib/macro-calculator";
 import { checkRateLimit, getClientIp, jsonResponse, parseJsonBody } from "../../lib/request-security";
 import { saveMacroLeadToSanity } from "../../lib/sanity";
+import { resolveLiveCoachingPricing } from "../../lib/stripe-pricing";
 
 const macroLeadSchema = z.object({
   _hp: z.string().max(0).optional(),
   fullName: z.string().trim().min(1, "Full name is required").max(100),
   email: z.string().trim().email("Valid email is required").max(254).toLowerCase(),
-  whatsapp: z.string().trim().min(6, "Valid WhatsApp number is required").max(30),
+  whatsapp: z.string().trim().max(30).optional().default(""),
   privacyConsent: z.literal(true, {
     message: "Privacy consent is required to unlock and receive your results.",
   }),
@@ -94,6 +95,7 @@ export const Route = createFileRoute("/api/macro-lead")({
           });
           const exerciseLabel = SESSION_LABELS[parsed.exerciseIndex];
           const origin = resolveRequestOrigin(request);
+          const coachingPricing = await resolveLiveCoachingPricing().catch(() => null);
 
           const [emailResult, sanityResult, sheetOk] = await Promise.all([
             sendMacroCalculatorEmails({
@@ -103,6 +105,7 @@ export const Route = createFileRoute("/api/macro-lead")({
               privacyConsent: true,
               consentTimestampNz: submittedAtNz,
               siteUrl: origin,
+              coachingPriceDisplay: coachingPricing?.displayPrice || "NZ$350",
               inputs: {
                 age: parsed.age,
                 sex: parsed.sex,

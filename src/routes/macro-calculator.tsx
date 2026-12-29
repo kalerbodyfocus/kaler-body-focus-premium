@@ -5,6 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import Logo from "@/components/site/Logo";
 import { FloatingActions, ScrollProgress } from "@/components/site/Floating";
 import { MacroCalculator } from "@/components/site/MacroCalculator";
+import { resolveLiveCoachingPricing } from "@/lib/stripe-pricing";
+import { useLiveCoachingOffer } from "@/lib/use-live-coaching-offer";
 import { getSiteSettings } from "@/lib/sanity";
 import { trackPageView } from "@/lib/analytics";
 import ogImage from "@/assets/logo-full.png";
@@ -29,13 +31,18 @@ export const Route = createFileRoute("/macro-calculator")({
     links: [{ rel: "canonical", href: "/macro-calculator" }],
   }),
   loader: async () => {
-    return getSiteSettings();
+    const [settings, pricing] = await Promise.all([
+      getSiteSettings(),
+      resolveLiveCoachingPricing(),
+    ]);
+    return { settings, pricing };
   },
   component: MacroCalculatorPage,
 });
 
 function MacroCalculatorPage() {
-  const settings = Route.useLoaderData();
+  const { settings, pricing: initialPricing } = Route.useLoaderData();
+  const { pricing } = useLiveCoachingOffer(initialPricing);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -97,7 +104,7 @@ function MacroCalculatorPage() {
       </motion.header>
 
       <div className="pt-20 sm:pt-24 flex-1">
-        <MacroCalculator standalone />
+        <MacroCalculator standalone coachingPriceDisplay={pricing.displayPrice} />
       </div>
 
       <footer className="py-8 border-t border-white/[0.06] text-center text-xs text-muted-foreground">

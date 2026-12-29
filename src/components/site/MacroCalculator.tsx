@@ -7,10 +7,10 @@ import {
   Loader2,
   Lock,
   Mail,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { PhoneInput } from "./PhoneInput";
+import { SITE_CONFIG } from "@/config/site-config";
 import { formatFullPhoneNumber, validatePhoneNumber } from "@/lib/countries";
 import {
   ACTIVITY_OPTIONS,
@@ -29,11 +29,13 @@ import {
 interface MacroCalculatorProps {
   id?: string;
   standalone?: boolean;
+  coachingPriceDisplay?: string;
 }
 
 export function MacroCalculator({
   id = "macro-calculator",
   standalone = false,
+  coachingPriceDisplay = "NZ$350",
 }: MacroCalculatorProps) {
   const uid = useId().replace(/:/g, "");
   const formRef = useRef<HTMLFormElement>(null);
@@ -209,7 +211,8 @@ export function MacroCalculator({
   async function dispatchLeadEmail(isResend = false) {
     const cleanName = fullName.trim();
     const cleanEmail = email.trim().toLowerCase();
-    const fullWa = formatFullPhoneNumber(waNumber, waCountry);
+    const trimmedWa = waNumber.trim();
+    const fullWa = trimmedWa ? formatFullPhoneNumber(trimmedWa, waCountry) : "";
 
     const res = await fetch("/api/macro-lead", {
       method: "POST",
@@ -239,12 +242,12 @@ export function MacroCalculator({
       error?: string;
     };
 
-    if (!res.ok || !data.success) {
+    if (!res.ok || !data.success || data.visitorSent === false) {
       setEmailNotice({
         type: "warn",
         text:
           data.error ||
-          "Targets unlocked on screen, though your email copy could not be sent right now.",
+          "Targets unlocked on screen, though your automatic email copy could not be sent right now.",
       });
       return;
     }
@@ -280,9 +283,9 @@ export function MacroCalculator({
       errorBoxRef.current?.scrollIntoView({ behavior: scrollPref(), block: "center" });
       return;
     }
-    if (!validatePhoneNumber(waNumber, waCountry)) {
+    if (waNumber.trim() && !validatePhoneNumber(waNumber, waCountry)) {
       setInvalidField("whatsapp");
-      setErrorMsg("Please enter a valid WhatsApp number.");
+      setErrorMsg("Please enter a valid WhatsApp number or leave it blank.");
       errorBoxRef.current?.scrollIntoView({ behavior: scrollPref(), block: "center" });
       return;
     }
@@ -812,10 +815,11 @@ export function MacroCalculator({
                 </div>
 
                 <PhoneInput
-                  label="WhatsApp Number"
-                  required
+                  label="WhatsApp Number (Optional)"
+                  required={false}
                   countryCode={waCountry}
                   phoneNumber={waNumber}
+                  placeholder="Optional — WhatsApp number"
                   onChange={(cc, num) => {
                     setWaCountry(cc);
                     setWaNumber(num);
@@ -962,6 +966,7 @@ export function MacroCalculator({
                     {[
                       {
                         label: "Protein",
+                        mobileLabel: "Protein",
                         grams: result.protein,
                         pct: result.pcts[0],
                         kcal: result.proteinKcal,
@@ -969,6 +974,7 @@ export function MacroCalculator({
                       },
                       {
                         label: "Carbohydrates",
+                        mobileLabel: "Carbs",
                         grams: result.carbs,
                         pct: result.pcts[1],
                         kcal: result.carbsKcal,
@@ -976,6 +982,7 @@ export function MacroCalculator({
                       },
                       {
                         label: "Fat",
+                        mobileLabel: "Fat",
                         grams: result.fat,
                         pct: result.pcts[2],
                         kcal: result.fatKcal,
@@ -991,9 +998,10 @@ export function MacroCalculator({
                           <small className="text-xs font-bold text-muted-foreground"> g</small>
                         </div>
                         <div
-                          className={`mt-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide truncate ${m.cls}`}
+                          className={`mt-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide ${m.cls}`}
                         >
-                          {m.label}
+                          <span className="sm:hidden">{m.mobileLabel}</span>
+                          <span className="hidden sm:inline">{m.label}</span>
                         </div>
                         <div className="mt-1 text-xs font-bold text-foreground/80">
                           {m.pct} <span className="hidden sm:inline">of kcal</span>
@@ -1056,6 +1064,40 @@ export function MacroCalculator({
                     </div>
                   )}
 
+                  {/* Coaching CTA placed directly under macro results */}
+                  <div
+                    className="mt-5 rounded-2xl border border-gold/55 p-5 text-center"
+                    style={{
+                      background:
+                        "linear-gradient(160deg, rgba(212,175,55,0.16), rgba(212,175,55,0.04) 60%), #151518",
+                    }}
+                  >
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-gold mb-1.5">
+                      <Sparkles className="w-3.5 h-3.5" /> Online Coaching
+                    </div>
+                    <h3 className="font-display font-black text-lg sm:text-xl leading-snug text-foreground">
+                      Want help hitting these targets?
+                    </h3>
+                    <p className="mt-2 text-xs sm:text-sm text-foreground/80 leading-relaxed max-w-md mx-auto">
+                      12-Week Online Coaching {coachingPriceDisplay} — personalised Trainerize
+                      programme, nutrition guidance, weekly check-ins, WhatsApp support.
+                    </p>
+                    <Link to="/online-coaching" className="btn-gold btn-gold-hover w-full mt-4">
+                      Book Free 30-Min Consultation <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      Or{" "}
+                      <a
+                        href={SITE_CONFIG.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-gold hover:underline"
+                      >
+                        DM “FAT LOSS” on Instagram
+                      </a>
+                    </p>
+                  </div>
+
                   {result.floorNote && (
                     <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs text-foreground/75 leading-relaxed">
                       {result.floorNote}
@@ -1103,35 +1145,6 @@ export function MacroCalculator({
                 </div>
               )}
             </section>
-
-            {/* Post-Unlock Coaching CTA */}
-            {unlocked && result && (
-              <section
-                className="rounded-2xl border border-gold/55 p-6 text-center"
-                style={{
-                  background:
-                    "linear-gradient(160deg, rgba(212,175,55,0.16), rgba(212,175,55,0.04) 60%), #151518",
-                }}
-              >
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-gold mb-2">
-                  <Sparkles className="w-3.5 h-3.5" /> 12-Week Online Coaching
-                </div>
-                <h2 className="font-display font-black text-xl sm:text-2xl leading-snug">
-                  Want help applying these targets week to week?
-                </h2>
-                <p className="mt-2 text-xs sm:text-sm text-foreground/75 max-w-md mx-auto">
-                  Book a free 30-minute online consultation and we’ll talk through your training,
-                  nutrition targets and next steps.
-                </p>
-                <Link to="/online-coaching" className="btn-gold btn-gold-hover w-full mt-5">
-                  Book My Free Online Consultation <ArrowRight className="w-4 h-4" />
-                </Link>
-                <p className="mt-3 text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-gold" /> Online worldwide • English •
-                  Punjabi • Hindi
-                </p>
-              </section>
-            )}
           </div>
         </div>
       </div>

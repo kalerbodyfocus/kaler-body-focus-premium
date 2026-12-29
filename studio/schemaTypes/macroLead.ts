@@ -19,9 +19,8 @@ export default defineType({
     }),
     defineField({
       name: "whatsapp",
-      title: "WhatsApp Number",
+      title: "WhatsApp Number (Optional)",
       type: "string",
-      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: "privacyConsent",

@@ -895,14 +895,14 @@ export function Reviews({
   const effectiveCount = syncedSummary?.totalCount ?? googleReviewCount;
 
   const computedAvg =
-    activeReviews.length > 0
-      ? (
-          activeReviews.reduce((acc, item) => acc + (item.rating || 5), 0) /
-          activeReviews.length
-        ).toFixed(1)
-      : typeof effectiveRating === "number" && effectiveRating > 0
-        ? effectiveRating.toFixed(1)
-        : "4.9";
+    typeof effectiveRating === "number" && effectiveRating > 0
+      ? effectiveRating.toFixed(1)
+      : activeReviews.length > 0
+        ? (
+            activeReviews.reduce((acc, item) => acc + (item.rating || 5), 0) /
+            activeReviews.length
+          ).toFixed(1)
+        : "5.0";
   const countLabel =
     typeof effectiveCount === "number" && effectiveCount > 0
       ? `Based on ${effectiveCount} verified Google reviews`

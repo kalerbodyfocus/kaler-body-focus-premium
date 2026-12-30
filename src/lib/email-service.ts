@@ -401,6 +401,11 @@ function generateHtmlTemplate(
   `;
 }
 
+function getCoachRecipientEmail(): string {
+  const raw = (process.env.EMAIL_TO || "").trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw) ? raw : "kalerbodyfocus@gmail.com";
+}
+
 async function dispatchHtmlEmail(opts: {
   to: string;
   subject: string;
@@ -409,10 +414,13 @@ async function dispatchHtmlEmail(opts: {
   logLabel: string;
   logDetails: unknown;
 }): Promise<boolean> {
-  const provider = process.env.EMAIL_PROVIDER || "resend";
-  const fromEmail = process.env.EMAIL_FROM || "onboarding@resend.dev";
+  const provider = (process.env.EMAIL_PROVIDER || "resend").trim();
+  const fromEmail =
+    (process.env.EMAIL_FROM || "onboarding@resend.dev")
+      .replace(/[\u00A0\u2423]+/g, " ")
+      .trim() || "onboarding@resend.dev";
 
-  if (provider === "mock" || (provider === "resend" && !process.env.RESEND_API_KEY)) {
+  if (provider === "mock" || (provider === "resend" && !process.env.RESEND_API_KEY?.trim())) {
     if (process.env.NODE_ENV === "production" && provider !== "mock") {
       console.error("[Email Service] CRITICAL: RESEND_API_KEY is missing in production; email not delivered.");
       return false;
@@ -428,14 +436,17 @@ async function dispatchHtmlEmail(opts: {
   }
 
   if (provider === "resend") {
-    const apiKey = process.env.RESEND_API_KEY;
+    const apiKey = process.env.RESEND_API_KEY?.trim();
     const payload: Record<string, unknown> = {
       from: fromEmail,
-      to: opts.to,
+      to: opts.to.trim(),
       subject: opts.subject,
       html: opts.htmlContent,
     };
-    if (opts.replyTo) payload.reply_to = opts.replyTo;
+    const safeReplyTo = opts.replyTo?.trim();
+    if (safeReplyTo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(safeReplyTo)) {
+      payload.reply_to = safeReplyTo;
+    }
 
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -486,7 +497,7 @@ async function dispatchHtmlEmail(opts: {
 }
 
 export async function sendConsultationEmail(data: ConsultationData): Promise<boolean> {
-  const toEmail = process.env.EMAIL_TO || "kalerbodyfocus@gmail.com";
+  const toEmail = getCoachRecipientEmail();
   const subject = `New Consultation Application – ${data.fullName.replace(/[\r\n]+/g, " ").trim()}`;
 
   const now = new Date();
@@ -648,7 +659,7 @@ export async function sendMacroCalculatorEmails(
       to: payload.email.trim(),
       subject: "Your Free Daily Macro Targets — Kaler Body Focus",
       htmlContent: visitorHtml,
-      replyTo: process.env.EMAIL_TO || "kalerbodyfocus@gmail.com",
+      replyTo: getCoachRecipientEmail(),
       logLabel: "Macro Visitor Copy",
       logDetails: { to: payload.email, calories: calStr, protein: pStr, carbs: cStr, fat: fStr },
     });
@@ -664,7 +675,7 @@ export async function sendMacroCalculatorEmails(
     return { visitorSent, coachSent: false };
   }
 
-  const coachEmail = process.env.EMAIL_TO || "kalerbodyfocus@gmail.com";
+  const coachEmail = getCoachRecipientEmail();
   const coachHtml = `<!DOCTYPE html>
 <html lang="en">
 <body style="margin:0;padding:0;background:#050505;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#ffffff;">

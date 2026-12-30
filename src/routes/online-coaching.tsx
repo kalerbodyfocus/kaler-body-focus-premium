@@ -68,7 +68,7 @@ const CLIENT_RESULT_META: Record<string, { statSuffix?: string; note: string }> 
     note: "Structured muscle building & homemade nutrition",
   },
   simar: {
-    statSuffix: "in 6 weeks",
+    statSuffix: "in 16 weeks",
     note: "Structured progressive lifting & surplus nutrition",
   },
 };
@@ -88,7 +88,7 @@ const CLIENT_RESULTS = [
   },
   {
     name: "Simar",
-    stat: "+9kg in 6 weeks",
+    stat: "+9kg in 16 weeks",
     tag: "Muscle Gain",
     note: "Structured progressive lifting & surplus nutrition",
   },
@@ -186,7 +186,9 @@ function OnlineCoachingPage() {
       ? photoTransformations.map((item) => {
           const clientKey = (item.clientName || "").trim().toLowerCase();
           const meta = CLIENT_RESULT_META[clientKey];
-          const baseValue = (item.value || "").trim();
+          const rawValue = (item.value || "").trim();
+          const baseValue =
+            clientKey === "simar" ? rawValue.replace(/\b6\s*weeks\b/gi, "16 weeks") : rawValue;
           const hasTimeframe = /\b(week|weeks|wk|wks|month|months|mo|year|years)\b/i.test(
             baseValue,
           );
